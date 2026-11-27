@@ -1,6 +1,6 @@
 Package: gecko.utils
 Title: Collection of useful functions for ggplot2 and data manipulation
-Version: 0.0.2
+Version: 0.0.2.9000
 Authors@R: 
     person("Oliver", "Schappacher", email = "git-oliver@web.de", role = c("aut", "cre"))
 Description: A set of extensions and customisations for ggplot2 and further functions for smarter data handling.
@@ -9,19 +9,23 @@ Encoding: UTF-8
 Depends: 
     R (>= 4.0)
 Imports: 
-    ggplot2 (>= 3.5.0),
-    extrafont,
-    tools,
-    rstudioapi,
     dplyr,
-    rprojroot,
+    ggplot2 (>= 3.5.0),
+    grDevices,
     htmltools,
-    reactable
+    lifecycle,
+    reactable,
+    rprojroot,
+    rstudioapi,
+    stats,
+    systemfonts,
+    tools
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
 Suggests: 
     knitr,
-    lifecycle,
+    pdftools,
+    ragg,
     rmarkdown,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3

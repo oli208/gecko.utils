@@ -1,20 +1,20 @@
-#' Custom theme for ggplot2 with font setup and font fallback
+#' Custom theme for ggplot2 with bundled font support
 #'
-#' This function provides a ggplot2 theme with a clean, minimalistic design and
-#' the options for changing fonts and text sizes.
-#' It ensures that extrafont is loaded and the fonts are registered if necessary.
+#' A clean, minimalistic ggplot2 theme with configurable fonts and text sizes.
+#' The bundled Noto Sans font is registered with `systemfonts` on first use.
+#' For PDF output via `grDevices::cairo_pdf()`, the font must additionally be
+#' installed on the operating system.
 #'
-#' @param font_family A string representing the font family to use. Defaults to "Noto Sans".
-#'                    Fallbacks to "Arial" or "sans" if not found.
+#' @param font_family Font family to use. Defaults to "Noto Sans". If the family
+#'   is neither installed nor registered, the theme falls back to "Noto Sans".
 #' @param title_size Font size for the plot title. Defaults to 20.
 #' @param subtitle_size Font size for the plot subtitle. Defaults to 14.
 #' @param caption_size Font size for the plot caption. Defaults to 9.
 #' @param axis_title_size Font size for the axis titles. Defaults to 12.
 #' @param axis_text_size Font size for the axis text. Defaults to 11.
 #'
-#' @return A ggplot2 theme object.
+#' @return A list of ggplot2 theme components.
 #' @import ggplot2
-#' @importFrom extrafont fonts loadfonts ttf_import
 #'
 #' @examples
 #' library(ggplot2)
@@ -38,126 +38,50 @@
 #'   theme_gecko()
 #'
 #' @export
-theme_gecko <- function(font_family = "Noto Sans", # Default font family
-                        title_size = 20, # Title font size
-                        subtitle_size = 14, # Subtitle font size
-                        caption_size = 9, # Caption font size
-                        axis_title_size = 12, # Axis title font size
-                        axis_text_size = 11 # Axis text font size
-) {
-  # Ensure the extrafont package is loaded
-  if (!requireNamespace("extrafont", quietly = TRUE)) {
-    stop("The 'extrafont' package is required but not installed. Please install it.")
-  }
+theme_gecko <- function(font_family = "Noto Sans",
+                        title_size = 20,
+                        subtitle_size = 14,
+                        caption_size = 9,
+                        axis_title_size = 12,
+                        axis_text_size = 11) {
 
-  # Check if the desired font is available; if not, fall back to "Noto Sans" or show a warning
-  if (font_family %in% extrafont::fonts()) {
-    # Load the requested font if available
-    extrafont::loadfonts(device = "all", quiet = TRUE)
-  } else {
-    # If not available, attempt to load Noto Sans
-    if (font_family == "Noto Sans") {
-      load_noto_sans()
-    } else {
-      # Warn user and fall back to Noto Sans if the requested font is not available
-      warning(paste0(
-        font_family, " is not available. Using Noto Sans as a fallback font.\n",
-        "To add this font, install it on your system and use extrafont::font_import() to load it."
-      ))
-      load_noto_sans()
-      font_family <- "Noto Sans"  # Update font to fallback
-    }
-  }
-
-
+  font_family <- resolve_font_family(font_family)
 
   list(
     ggplot2::guides(
       x = ggplot2::guide_axis(minor.ticks = TRUE),
       y = ggplot2::guide_axis(minor.ticks = TRUE)
     ),
-    ggplot2::theme_linedraw() %+replace% # Replace elements we want to change
-
+    ggplot2::`%+replace%`(
+      ggplot2::theme_linedraw(),
       ggplot2::theme(
-        # Grid elements
-        panel.grid.major = ggplot2::element_blank(), # Remove major gridlines
-        panel.grid.minor = ggplot2::element_blank(), # Remove minor gridlines
+        panel.grid.major = ggplot2::element_blank(),
+        panel.grid.minor = ggplot2::element_blank(),
 
-        # Text elements
         plot.title = ggplot2::element_text(
-          family = font_family, # Set font family
-          size = title_size, # Set font size
-          face = "bold", # Bold typeface
-          hjust = 0, # Left align
-          vjust = 2
-        ), # Raise slightly
-
-        plot.subtitle = ggplot2::element_text(
-          family = font_family, # Font family
-          size = subtitle_size
-        ), # Font size
-
+          family = font_family, size = title_size, face = "bold", hjust = 0, vjust = 2
+        ),
+        plot.subtitle = ggplot2::element_text(family = font_family, size = subtitle_size),
         plot.caption = ggplot2::element_text(
-          family = font_family, # Font family
-          size = caption_size, # Font size
-          hjust = 0, # Left align
-          margin = margin(t = 10) # Add margin to the top
+          family = font_family, size = caption_size, hjust = 0,
+          margin = ggplot2::margin(t = 10)
         ),
+        axis.title = ggplot2::element_text(family = font_family, size = axis_title_size),
+        axis.text = ggplot2::element_text(family = font_family, size = axis_text_size),
 
-        axis.title = ggplot2::element_text(
-          family = font_family, # Font family
-          size = axis_title_size # Font size
-        ),
+        axis.ticks.length = ggplot2::unit(5, "pt"),
+        axis.minor.ticks.length = ggplot2::rel(0.6),
 
-        axis.text = ggplot2::element_text(
-          family = font_family, # Font family
-          size = axis_text_size
-        ), # Font size
-
-        axis.ticks.length = unit(5, "pt"), # Set tick length
-        axis.minor.ticks.length = rel(0.6), # Set minor tick length
-
-        legend.text = ggplot2::element_text(
-          family = font_family, # Font family
-          size = axis_text_size # Font size
-        ),
-
-        legend.title = ggplot2::element_text(
-          family = font_family, # Font family
-        #  face = "bold", # Bold typeface
-          size = axis_title_size # Font size
-        ),
-
+        legend.text = ggplot2::element_text(family = font_family, size = axis_text_size),
+        legend.title = ggplot2::element_text(family = font_family, size = axis_title_size),
 
         strip.background = ggplot2::element_blank(),
         strip.text = ggplot2::element_text(
-          color = "#000000",
-          family = font_family, # Font family
-          face = "bold", # Bold typeface
-          size = axis_title_size, # Font size
-          vjust = 1
+          colour = "#000000", family = font_family, face = "bold",
+          size = axis_title_size, vjust = 1
         ),
         strip.placement = "outside"
       )
+    )
   )
-}
-
-
-
-# Helper function to import and load Noto Sans font
-load_noto_sans <- function() {
-  noto_path <- system.file("fonts", package = "gecko.utils")
-
-  if (noto_path == "") {
-    stop("Noto Sans font files are missing from the package. Please check the installation.")
-  }
-
-  message("Loading Noto Sans font from package directory...")
-  tryCatch({
-    extrafont::ttf_import(paths = noto_path, recursive = TRUE)
-    extrafont::loadfonts(device = "all", quiet = TRUE)
-    message("Noto Sans font successfully imported")
-  }, error = function(e) {
-    stop("Failed to import Noto Sans font. Ensure the font files are in the correct directory and restart.")
-  })
 }
