@@ -119,6 +119,27 @@ p +
   theme_gecko()
 ```
 
+#### Exporting PDFs
+
+`theme_gecko()` uses the font Noto Sans.
+For PDF files, this font is only embedded and rendered correctly with the Cairo-based device `grDevices::cairo_pdf()`.
+`save_plot_with_metadata()` uses this device automatically for `filetype = "pdf"`.
+When you call `ggplot2::ggsave()` directly, pass the device explicitly:
+
+```{r pdf_export, eval=FALSE, include=TRUE}
+# Recommended: cairo_pdf() is used automatically
+save_plot_with_metadata(plot_name = "scatterplot", filetype = "pdf", width = 10, height = 7)
+
+# With ggplot2::ggsave(), set the device explicitly
+ggplot2::ggsave("scatterplot.pdf", p + theme_gecko(),
+                device = grDevices::cairo_pdf, width = 10, height = 7)
+```
+
+Without `device = grDevices::cairo_pdf`, `ggsave()` falls back to the default `pdf()` device.
+This device cannot embed Noto Sans, so `gecko.utils` substitutes Helvetica there and shows a message once per session.
+For PDFs in Noto Sans, the font must also be installed on your system.
+The font files are shipped with the package; their location is returned by `system.file("fonts", package = "gecko.utils")`.
+
 ### 3. Add Figure Metadata with `figure_info()`
 
 Enhance `ggplot` figures by embedding important metadata like script name, creation date, and R version directly into the plot caption.
