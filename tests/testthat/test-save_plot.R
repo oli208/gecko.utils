@@ -1,5 +1,5 @@
 test_that("resolve_device() selects cairo_pdf for PDF and defers otherwise", {
-  testthat::skip_if_not(isTRUE(grDevices::capabilities("cairo")))
+  testthat::skip_if_not(isTRUE(base::capabilities("cairo")))
   suppressWarnings(
     testthat::expect_identical(resolve_device("pdf"), grDevices::cairo_pdf)
   )
@@ -10,7 +10,7 @@ test_that("resolve_device() selects cairo_pdf for PDF and defers otherwise", {
 test_that("PDF export embeds the font and keeps hyphenated text", {
   testthat::skip_on_cran()
   testthat::skip_if_not_installed("pdftools")
-  testthat::skip_if_not(isTRUE(grDevices::capabilities("cairo")))
+  testthat::skip_if_not(isTRUE(base::capabilities("cairo")))
   testthat::skip_if_not(gecko_font_installed("Noto Sans"), "Noto Sans is not installed.")
 
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +

@@ -117,7 +117,7 @@ resolve_device <- function(filetype, device = NULL) {
 }
 
 check_cairo_available <- function() {
-    if (!isTRUE(grDevices::capabilities("cairo"))) {
+    if (!isTRUE(base::capabilities("cairo"))) {
         stop("PDF export requires Cairo support, which is not available in this R build. ",
              "Pass a custom `device` to override.", call. = FALSE)
     }
