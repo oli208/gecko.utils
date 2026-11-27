@@ -9,11 +9,21 @@
 #' `grDevices::cairo_pdf()`, which requires the font to be installed on the
 #' operating system.
 #'
+#' If a font family with the same name is already installed on the system,
+#' no registration is performed, because `systemfonts::register_font()`
+#' refuses to shadow installed system fonts and the installed font is used.
+#'
 #' @param family Name under which the font family is registered.
-#' @return `TRUE` (invisibly) if the family is registered, otherwise `FALSE`.
+#' @return `TRUE` (invisibly) if the family is available, otherwise `FALSE`.
 #' @noRd
 gecko_register_fonts <- function(family = "Noto Sans") {
   if (isTRUE(.gecko_font_state[[family]])) {
+    return(invisible(TRUE))
+  }
+
+  # The installed system font takes precedence; no registration is needed.
+  if (gecko_font_installed(family)) {
+    .gecko_font_state[[family]] <- TRUE
     return(invisible(TRUE))
   }
 
