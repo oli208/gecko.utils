@@ -14,8 +14,12 @@
 #' @param preserve_latest A logical indicating whether only the latest file version should be stored
 #'                        with a consistent filename, without a date suffix.
 #' @param latest_subdir The subdirectory where the latest version of the plot is stored when `preserve_latest = TRUE`.
-#' @param archive_subdir The subdirectory where older versions of the plot are archived when `preserve_latest = TRUE`.
+#' @param archive_subdir The subdirectory where older versions are archived when `preserve_latest = TRUE`.
 #' @param use_device Logical. If `TRUE`, the function will save from the active graphics device (useful for base R plots).
+#' @param device Optional graphics device (function or string) passed to `ggplot2::ggsave()`.
+#'   By default, PDF files are written with `grDevices::cairo_pdf()`, which embeds fonts and
+#'   supports the full Unicode range, and raster formats use the device selected by `ggplot2::ggsave()`.
+#'   Ignored if `use_device = TRUE`.
 #' @param ... Additional arguments for `ggsave()` (ggplot2) or `png()` (base R), such as width, height, etc.
 #' @return Returns the full path of the saved plot.
 #'
@@ -45,7 +49,7 @@ save_plot_with_metadata <- function(plot_name, plot = NULL, save_dir = getOption
                                     filetype = getOption("gecko.utils_default_filetype", "png"),
                                     prefix = TRUE, timestamp_format = "%y%m%d", preserve_latest = FALSE,
                                     latest_subdir = "latest", archive_subdir = "archive",
-                                    use_device = FALSE, ...) {
+                                    use_device = FALSE, device = NULL, ...) {
 
     # check if the filetype is valid
     if (use_device && !filetype %in% c("png", "pdf")) {
@@ -112,6 +116,7 @@ save_plot_with_metadata <- function(plot_name, plot = NULL, save_dir = getOption
         plot_obj = plot,
         print_from_device = use_device,
         filetype = filetype,
+        device = device,
         ...
     )
 
