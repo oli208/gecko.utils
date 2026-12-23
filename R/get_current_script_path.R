@@ -6,7 +6,7 @@
 #' Tries several sources in a fixed order and returns the first match:
 #' 1. the Quarto environment variable `QUARTO_DOCUMENT_FILE` (file name only),
 #' 2. the document currently rendered by knitr (`knitr::current_input()`),
-#' 3. the file run via `source()` or `Rscript` (`rprojroot::thisfile()`),
+#' 3. the file run via `source()` or `Rscript`,
 #' 4. the active editor tab in RStudio (interactive sessions only).
 #'
 #' The RStudio editor is checked last on purpose: when a script is started via
@@ -45,7 +45,7 @@ find_script_path <- function() {
                 knitr::current_input()
             }
         },
-        function() rprojroot::thisfile(),
+        function() this_file(),
         function() {
             if (interactive() && rstudioapi::isAvailable()) {
                 rstudioapi::getActiveDocumentContext()$path
@@ -56,6 +56,20 @@ find_script_path <- function() {
     for (get_path in sources) {
         path <- clean_script_path(tryCatch(get_path(), error = function(e) NULL))
         if (!is.null(path)) return(path)
+    }
+    NULL
+}
+
+# Path of the file run via Rscript (--file=) or source() (variable `ofile`
+# in the frame of source()). Returns NULL if neither applies.
+this_file <- function() {
+    args <- commandArgs(trailingOnly = FALSE)
+    file_arg <- sub("^--file=", "", args[grepl("^--file=", args)])
+    if (length(file_arg) == 1L) return(file_arg)
+
+    for (env in rev(sys.frames())) {
+        ofile <- get0("ofile", envir = env, inherits = FALSE)
+        if (is.character(ofile) && length(ofile) == 1L) return(ofile)
     }
     NULL
 }
