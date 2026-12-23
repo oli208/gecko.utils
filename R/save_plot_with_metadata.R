@@ -9,7 +9,10 @@
 #' @param plot A ggplot2 plot object. If not provided, defaults to the last ggplot created (`ggplot2::last_plot()`).
 #' @param save_dir Base directory for saving the plot. Uses the project-wide default path if set with `set_figure_save_path()`.
 #' @param filetype The output file format. Supports `"png"`, `"pdf"`, `"jpeg"`, `"tiff"`, etc. For base R plots, use `"png"` or `"pdf"`.
-#' @param prefix A logical or string indicating whether the script name should be included as a prefix in the filename. If a string is provided, it will be used as a custom prefix.
+#' @param prefix `TRUE` (default) adds the script name as a prefix to the filename (see
+#'   [get_current_script_path()] for how it is detected, including Quarto and knitr). A string
+#'   is used as a custom prefix. `FALSE` omits the prefix. If the script name cannot be
+#'   determined, only `plot_name` is used and a hint is shown once per session.
 #' @param timestamp_format The date format used in filenames (default: `"%y%m%d"`).
 #'   With `preserve_latest = TRUE` it also names the archive file. Add a time
 #'   (e.g. `"%y%m%d_%H%M%S"`) to keep more than one archived version per day.
@@ -72,15 +75,20 @@ save_plot_with_metadata <- function(plot_name, plot = NULL, save_dir = getOption
         if (!dir.exists(archive_path)) dir.create(archive_path, recursive = TRUE)
     }
 
-    if (is.logical(prefix) && prefix) {
-        script_name <- tools::file_path_sans_ext(get_current_script_path(only_filename = TRUE, throw_error_if_missing = FALSE))
-    } else if (is.character(prefix)) {
+    # Determine the script name prefix (NULL if unavailable)
+    script_name <- NULL
+    if (is.logical(prefix) && isTRUE(prefix)) {
+        script_name <- script_name_from_path(get_current_script_path(throw_error_if_missing = FALSE))
+        if (is.null(script_name) && is.null(.gecko_state$script_name_hint_shown)) {
+            .gecko_state$script_name_hint_shown <- TRUE
+            message("Script name could not be determined; the filename only contains the plot name. ",
+                    "Use `prefix = \"name\"` to set it, or `prefix = FALSE` to silence this hint.")
+        }
+    } else if (is.character(prefix) && length(prefix) == 1L && nzchar(prefix)) {
         script_name <- prefix
-    } else {
-        script_name <- NULL
     }
 
-    # If script name is Null, base_filename should be only plot_name
+    # If script name is NULL, base_filename is only plot_name
     if (is.null(script_name)) {
         base_filename <- plot_name
     } else {
