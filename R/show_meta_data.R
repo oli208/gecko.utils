@@ -124,7 +124,7 @@ show_dataframe_in_viewer <- function(df, ...) {
                     backgroundColor = "#fff", # Background color
                     borderColor = "#ddd", # Subtle border color
                     style = list(
-                        fontFamily = "-apple-system, BlinkMacSystemFont, Noto Sans, Segoe UI,
+                        fontFamily = "-apple-system, BlinkMacSystemFont, Segoe UI,
                      Helvetica, Arial, sans-serif",
                         fontSize = "0.80rem"
                     ),
