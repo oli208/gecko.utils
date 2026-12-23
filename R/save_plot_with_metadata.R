@@ -11,8 +11,13 @@
 #' @param filetype The output file format. Supports `"png"`, `"pdf"`, `"jpeg"`, `"tiff"`, etc. For base R plots, use `"png"` or `"pdf"`.
 #' @param prefix A logical or string indicating whether the script name should be included as a prefix in the filename. If a string is provided, it will be used as a custom prefix.
 #' @param timestamp_format The date format used in filenames (default: `"%y%m%d"`).
-#' @param preserve_latest A logical indicating whether only the latest file version should be stored
-#'                        with a consistent filename, without a date suffix.
+#'   With `preserve_latest = TRUE` it also names the archive file. Add a time
+#'   (e.g. `"%y%m%d_%H%M%S"`) to keep more than one archived version per day.
+#' @param preserve_latest Logical. If `TRUE`, the newest export is stored without
+#'   a date suffix in `latest_subdir`. The first export of a day moves the previous
+#'   file to `archive_subdir` with the current date (one backup per day, i.e. the
+#'   state before today's work). Further exports on the same day only overwrite
+#'   the latest file. The old file is only replaced after the new export succeeded.
 #' @param latest_subdir The subdirectory where the latest version of the plot is stored when `preserve_latest = TRUE`.
 #' @param archive_subdir The subdirectory where older versions of the plot are archived when `preserve_latest = TRUE`.
 #' @param use_device Logical. If `TRUE`, the function will save from the active graphics device (useful for base R plots).
@@ -67,10 +72,6 @@ save_plot_with_metadata <- function(plot_name, plot = NULL, save_dir = getOption
         if (!dir.exists(archive_path)) dir.create(archive_path, recursive = TRUE)
     }
 
-    # Base filename generation based on script name and plot name
-#    script_name <- tools::file_path_sans_ext(basename(gecko.utils:::get_script_file_path()))
-#    TODO what should happen if the script name is not available?
-
     if (is.logical(prefix) && prefix) {
         script_name <- tools::file_path_sans_ext(get_current_script_path(only_filename = TRUE, throw_error_if_missing = FALSE))
     } else if (is.character(prefix)) {
@@ -86,34 +87,46 @@ save_plot_with_metadata <- function(plot_name, plot = NULL, save_dir = getOption
         base_filename <- paste0(script_name, "_", plot_name)
     }
 
-    # Determine the final filename and move old versions if in "latest-only" mode
+    current_date <- format(Sys.time(), timestamp_format)
+
     if (preserve_latest) {
         latest_file <- file.path(latest_path, paste(base_filename, filetype, sep = "."))
-
-        # Archive the previous version if it exists
-        if (file.exists(latest_file)) {
-            current_date <- format(Sys.time(), timestamp_format)
-            archive_file <- file.path(archive_path, paste0(base_filename, "_", current_date, ".", filetype))
-            if (!file.exists(archive_file)) {  # Prevent duplicate archiving
-                file.rename(latest_file, archive_file)
-                message(sprintf("Archived old version to: %s", archive_file))
-            }
-        }
-        full_path <- latest_file  # Final file path for the latest version
+        # Write to a temporary file first, so an existing "latest" file
+        # survives a failed export
+        write_path <- tempfile(pattern = ".gecko_tmp_", tmpdir = latest_path,
+                               fileext = paste0(".", filetype))
+        on.exit(unlink(write_path), add = TRUE)
     } else {
-        # Standard mode: append timestamp to filename
-        current_date <- format(Sys.time(), timestamp_format)
-        full_path <- file.path(normalized_save_dir, paste0(base_filename, "_", current_date, ".", filetype))
+        latest_file <- NULL
+        full_path <- file.path(normalized_save_dir,
+                               paste0(base_filename, "_", current_date, ".", filetype))
+        write_path <- full_path
     }
 
     # Use helper function to save plot based on plot type
     save_plot(
-        full_path = full_path,
+        full_path = write_path,
         plot_obj = plot,
         print_from_device = use_device,
         filetype = filetype,
         ...
     )
+
+    if (preserve_latest) {
+        # Export succeeded: archive the previous version (max. one per timestamp)
+        if (file.exists(latest_file)) {
+            archive_file <- file.path(archive_path,
+                                      paste0(base_filename, "_", current_date, ".", filetype))
+            if (!file.exists(archive_file)) {
+                file.rename(latest_file, archive_file)
+                message(sprintf("Archived old version to: %s", archive_file))
+            }
+        }
+        if (!file.rename(write_path, latest_file)) {
+            stop("Could not replace the latest file: ", latest_file, call. = FALSE)
+        }
+        full_path <- latest_file
+    }
 
     # Return the path of the saved plot for logging or further use
     return(full_path)
