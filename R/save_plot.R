@@ -1,15 +1,23 @@
 #' Helper function to save ggplot or base R plots
 #'
-#' This function saves a plot (either ggplot2 or base R) to a file, based on the provided options.
+#' Saves a plot (ggplot2 or base R) to a file. PDF output is written with
+#' `grDevices::cairo_pdf()`, which supports the full Unicode range (e.g. the
+#' typographic minus sign U+2212 used in axis labels). The default
+#' `grDevices::pdf()` device uses Type 1 fonts and cannot render such glyphs.
 #'
 #' @param full_path The full file path where the plot will be saved.
 #' @param plot_obj The plot object for ggplot2 (if applicable).
 #' @param print_from_device A logical indicating whether to save the plot from the current device (for base R plots).
 #' @param filetype The file type to save the plot. For base R plots, use "png" or "pdf". For ggplot2 plots, use any valid file type (e.g., "png", "pdf", "jpeg", "tiff", etc.)
-#' @param ... Additional arguments passed to the ggsave function (for ggplot) or png (for base R).
-#' @import ggplot2
+#' @param width,height Plot size in `units`.
+#' @param dpi Resolution for raster formats.
+#' @param units One of `"in"`, `"cm"`, `"mm"`, `"px"`.
+#' @param device Optional graphics device (function or string) passed to
+#'   `ggplot2::ggsave()`. If `NULL`, a suitable device is chosen automatically.
+#' @param ... Additional arguments passed to the ggsave function (for ggplot) or the base R device.
 #' @importFrom grDevices dev.copy dev.off dev.copy2pdf pdf png
 #' @return The full path of the saved file.
+#' @noRd
 save_plot <- function(full_path, plot_obj = NULL,
                       print_from_device = FALSE,
                       filetype = "png",
@@ -17,30 +25,39 @@ save_plot <- function(full_path, plot_obj = NULL,
                       height = 6,
                       dpi = 300,
                       units = c("in", "cm", "mm", "px"),
-                      ...
-                      ) {
+                      device = NULL,
+                      ...) {
+
+    units <- match.arg(units)
 
     if (print_from_device) {
-        # Validate that there is an open device to copy from
-        if (dev.cur() == 1) stop("No open graphics device to copy from. Create a plot on a device first, or set print_from_device = FALSE and pass a plot object.")
+        if (grDevices::dev.cur() == 1) {
+            stop("No open graphics device to copy from. Create a plot on a device first, ",
+                 "or set print_from_device = FALSE and pass a plot object.", call. = FALSE)
+        }
     }
 
-    # Save ggplot2 plot
     if (!print_from_device) {
         if (is.null(plot_obj)) {
-            if (!is.null(ggplot2::last_plot())) {
-                plot_obj <- ggplot2::last_plot()
-            } else {
-                stop("No ggplot object provided and no last ggplot found.")
+            plot_obj <- ggplot2::last_plot()
+            if (is.null(plot_obj)) {
+                stop("No ggplot object provided and no last ggplot found.", call. = FALSE)
             }
         }
-        # Save the ggplot
-        ggplot2::ggsave(filename = full_path, plot = plot_obj, width = width,
-                        height = height, units = units, dpi = dpi,...)
 
-        # Save base R plot from device
-    } else if (print_from_device  & filetype == "png") {
-        dev.copy(
+        ggplot2::ggsave(
+            filename = full_path,
+            plot     = plot_obj,
+            device   = resolve_device(filetype, device),
+            width    = width,
+            height   = height,
+            units    = units,
+            dpi      = dpi,
+            ...
+        )
+
+    } else if (filetype == "png") {
+        grDevices::dev.copy(
             grDevices::png,
             filename = full_path,
             width    = to_pixels(width, units, dpi),
@@ -48,42 +65,61 @@ save_plot <- function(full_path, plot_obj = NULL,
             res      = dpi,
             ...
         )
-        dev.off()
+        grDevices::dev.off()
 
-    } else if (print_from_device & filetype == "pdf") {
-        dev.copy(
-            grDevices::pdf,
-            file = full_path,
+    } else if (filetype == "pdf") {
+        check_cairo_available()
+        # cairo_pdf() uses `filename`, whereas pdf() uses `file`
+        grDevices::dev.copy(
+            grDevices::cairo_pdf,
+            filename = full_path,
             width    = to_inches(width, units, dpi),
             height   = to_inches(height, units, dpi),
             ...
         )
-        dev.off()
+        grDevices::dev.off()
 
-    } else { # Unsupported plot type
-        stop("Unsupported plot type. Please use ggplot2 or base R plots")
+    } else {
+        stop("Unsupported plot type. Please use ggplot2 or base R plots.", call. = FALSE)
     }
 
-    # Return the file path of the saved plot
-    return(full_path)
+    full_path
 }
 
+# Choose the graphics device for a file type: PDF always uses cairo_pdf(),
+# all other formats are left to ggplot2::ggsave().
+resolve_device <- function(filetype, device = NULL) {
+    if (!is.null(device)) {
+        return(device)
+    }
+    if (identical(filetype, "pdf")) {
+        check_cairo_available()
+        return(grDevices::cairo_pdf)
+    }
+    NULL
+}
 
+check_cairo_available <- function() {
+    if (!isTRUE(base::capabilities("cairo"))) {
+        stop("PDF export requires Cairo support, which is not available in this R build. ",
+             "Pass a custom `device` to override.", call. = FALSE)
+    }
+    invisible(TRUE)
+}
 
-# conversion helper: convert width/height to inches when needed (used for pdf and when converting px)
+# Convert width/height to inches (used for PDF output and px conversion)
 to_inches <- function(value, units, dpi) {
-    if (units == "in") return(value)
-    if (units == "cm") return(value / 2.54)
-    if (units == "mm") return(value / 25.4)
-    if (units == "px") return(value / dpi)
-    stop("Unknown units in to_inches(): ", units)
+    switch(units,
+        "in" = value,
+        "cm" = value / 2.54,
+        "mm" = value / 25.4,
+        "px" = value / dpi,
+        stop("Unknown units in to_inches(): ", units, call. = FALSE)
+    )
 }
 
-# Conversion helper: get pixels from width/height when units == "px"
+# Convert width/height to pixels (used for raster output)
 to_pixels <- function(value, units, dpi) {
     if (units == "px") return(round(value))
-    # convert to inches first then to px
-    inches <- to_inches(value, units, dpi)
-    return(round(inches * dpi))
+    round(to_inches(value, units, dpi) * dpi)
 }
-
