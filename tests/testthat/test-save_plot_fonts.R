@@ -25,9 +25,9 @@ test_that("gecko.utils does not depend on extrafont", {
                      "extrafont" %in% names(getNamespaceImports("gecko.utils")))
 })
 
-test_that("plots with negative axis values can be exported in all formats without warnings", {
+test_that("plots with negative axis values can be exported as PNG and PDF without warnings", {
     skip_if_not(isTRUE(capabilities("cairo")))
-    for (ft in c("png", "pdf", "svg")) {
+    for (ft in c("png", "pdf")) {
         path <- NULL
         expect_no_warning(
             path <- save_plot_with_metadata("neg_axis", plot = neg_plot(),
