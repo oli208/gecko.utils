@@ -2,10 +2,9 @@
 % Please edit documentation in R/theme_gecko.R
 \name{theme_gecko}
 \alias{theme_gecko}
-\title{Custom theme for ggplot2 with font setup and font fallback}
+\title{Custom theme for ggplot2}
 \usage{
 theme_gecko(
-  font_family = "Noto Sans",
   title_size = 20,
   subtitle_size = 14,
   caption_size = 9,
@@ -14,9 +13,6 @@ theme_gecko(
 )
 }
 \arguments{
-\item{font_family}{A string representing the font family to use. Defaults to "Noto Sans".
-Fallbacks to "Arial" or "sans" if not found.}
-
 \item{title_size}{Font size for the plot title. Defaults to 20.}
 
 \item{subtitle_size}{Font size for the plot subtitle. Defaults to 14.}
@@ -31,9 +27,9 @@ Fallbacks to "Arial" or "sans" if not found.}
 A ggplot2 theme object.
 }
 \description{
-This function provides a ggplot2 theme with a clean, minimalistic design and
-the options for changing fonts and text sizes.
-It ensures that extrafont is loaded and the fonts are registered if necessary.
+A clean, minimalistic ggplot2 theme based on \code{theme_linedraw()} with
+adjustable text sizes. The theme does not set any font family, so ggplot2's
+default font of the active graphics device is used.
 }
 \examples{
 library(ggplot2)

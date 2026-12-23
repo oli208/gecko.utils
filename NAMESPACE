@@ -12,20 +12,27 @@ export(save_plot_with_metadata)
 export(set_figure_save_path)
 export(show_meta_data)
 export(theme_gecko)
-import(dplyr)
 import(ggplot2)
-importFrom(grDevices,dev.copy)
-importFrom(grDevices,dev.copy2pdf)
-importFrom(grDevices,dev.off)
-importFrom(grDevices,pdf)
-importFrom(grDevices,png)
-importFrom(htmltools,HTML)
-importFrom(htmltools,tagList)
-importFrom(htmltools,tags)
-importFrom(reactable,colDef)
-importFrom(reactable,reactable)
-importFrom(reactable,reactableTheme)
+importFrom(grDevices,
+  dev.copy,
+  dev.copy2pdf,
+  dev.off,
+  pdf,
+  png
+)
+importFrom(htmltools,
+  HTML,
+  tagList,
+  tags
+)
+importFrom(reactable,
+  colDef,
+  reactable,
+  reactableTheme
+)
 importFrom(rprojroot,find_rstudio_root_file)
-importFrom(rstudioapi,getActiveDocumentContext)
-importFrom(rstudioapi,isAvailable)
+importFrom(rstudioapi,
+  getActiveDocumentContext,
+  isAvailable
+)
 importFrom(stats,setNames)
