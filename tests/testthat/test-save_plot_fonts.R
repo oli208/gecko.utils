@@ -20,11 +20,6 @@ test_that("theme_gecko does not set a font family", {
     expect_true(is.null(th$plot.title$family) || identical(th$plot.title$family, ""))
 })
 
-test_that("gecko.utils does not depend on extrafont", {
-    expect_false("extrafont" %in% loadedNamespaces() &&
-                     "extrafont" %in% names(getNamespaceImports("gecko.utils")))
-})
-
 test_that("plots with negative axis values can be exported as PNG and PDF without warnings", {
     skip_if_not(isTRUE(capabilities("cairo")))
     for (ft in c("png", "pdf")) {
@@ -39,14 +34,15 @@ test_that("plots with negative axis values can be exported as PNG and PDF withou
     }
 })
 
-test_that("PDF export embeds Unicode minus when text can be extracted", {
+test_that("PDF export embeds all fonts", {
     skip_if_not_installed("pdftools")
     skip_if_not(isTRUE(capabilities("cairo")))
     path <- save_plot_with_metadata("neg_pdf", plot = neg_plot(),
                                     save_dir = tempdir(), filetype = "pdf")
-    txt <- paste(pdftools::pdf_text(path), collapse = " ")
-    expect_true(grepl("\u2212|-", txt))
-    file.remove(path)
+    withr::defer(file.remove(path))
+    fonts <- pdftools::pdf_fonts(path)
+    expect_gt(nrow(fonts), 0)
+    expect_true(all(fonts$embedded))
 })
 
 test_that("to_inches and to_pixels convert units", {

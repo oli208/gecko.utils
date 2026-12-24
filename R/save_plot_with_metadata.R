@@ -24,7 +24,17 @@
 #' @param latest_subdir The subdirectory where the latest version of the plot is stored when `preserve_latest = TRUE`.
 #' @param archive_subdir The subdirectory where older versions of the plot are archived when `preserve_latest = TRUE`.
 #' @param use_device Logical. If `TRUE`, the function will save from the active graphics device (useful for base R plots).
-#' @param ... Additional arguments for `ggsave()` (ggplot2) or `png()` (base R), such as width, height, etc.
+#' @param ... Further arguments for the export:
+#'   * `width`, `height`: plot size in `units`. Default is 8 x 6 inches; the default is
+#'     converted if only `units` is changed.
+#'   * `units`: one of `"in"` (default), `"cm"`, `"mm"` or `"px"`.
+#'   * `dpi`: resolution for raster formats (default 300).
+#'   * `device`: optional graphics device (function or string), only used for ggplot2
+#'     plots (`use_device = FALSE`). PDF files are written with `grDevices::cairo_pdf()`
+#'     unless a device is given. Base R plots (`use_device = TRUE`) ignore this argument.
+#'
+#'   All other arguments are passed to `ggplot2::ggsave()` (ggplot2 plots) or to the
+#'   `png()`/`cairo_pdf()` device (base R plots).
 #' @return Returns the full path of the saved plot.
 #'
 #' @examples
