@@ -9,7 +9,9 @@
 #' @param plot_obj The plot object for ggplot2 (if applicable).
 #' @param print_from_device A logical indicating whether to save the plot from the current device (for base R plots).
 #' @param filetype The file type to save the plot. For base R plots, use "png" or "pdf". For ggplot2 plots, use any valid file type (e.g., "png", "pdf", "jpeg", "tiff", etc.)
-#' @param width,height Plot size in `units`.
+#' @param width,height Plot size in `units`. If `NULL`, the default size of
+#'   8 x 6 inches is used and converted to `units` (so the physical size stays
+#'   the same when only `units` is changed).
 #' @param dpi Resolution for raster formats.
 #' @param units One of `"in"`, `"cm"`, `"mm"`, `"px"`.
 #' @param device Optional graphics device (function or string) passed to
@@ -21,14 +23,18 @@
 save_plot <- function(full_path, plot_obj = NULL,
                       print_from_device = FALSE,
                       filetype = "png",
-                      width = 8,
-                      height = 6,
+                      width = NULL,
+                      height = NULL,
                       dpi = 300,
                       units = c("in", "cm", "mm", "px"),
                       device = NULL,
                       ...) {
 
     units <- match.arg(units)
+
+    # Default size is 8 x 6 inches, expressed in the requested units
+    if (is.null(width))  width  <- from_inches(8, units, dpi)
+    if (is.null(height)) height <- from_inches(6, units, dpi)
 
     if (print_from_device) {
         if (grDevices::dev.cur() == 1) {
@@ -115,6 +121,17 @@ to_inches <- function(value, units, dpi) {
         "mm" = value / 25.4,
         "px" = value / dpi,
         stop("Unknown units in to_inches(): ", units, call. = FALSE)
+    )
+}
+
+# Convert a size in inches to the requested units (inverse of to_inches())
+from_inches <- function(value, units, dpi) {
+    switch(units,
+        "in" = value,
+        "cm" = value * 2.54,
+        "mm" = value * 25.4,
+        "px" = value * dpi,
+        stop("Unknown units in from_inches(): ", units, call. = FALSE)
     )
 }
 
