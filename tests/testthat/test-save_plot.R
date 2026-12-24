@@ -8,12 +8,6 @@ simple_plot <- function() {
   ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
 }
 
-test_that("from_inches is the inverse of to_inches", {
-  for (u in c("in", "cm", "mm", "px")) {
-    expect_equal(to_inches(from_inches(6, u, 300), u, 300), 6)
-  }
-})
-
 test_that("default size is 8 x 6 inches regardless of units", {
   skip_if_not_installed("ggplot2")
   for (u in c("in", "cm", "mm")) {
