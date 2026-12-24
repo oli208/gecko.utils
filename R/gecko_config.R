@@ -13,7 +13,8 @@
 #'   are suppressed.
 #' @param interactive Logical. If `TRUE` (the default in an interactive
 #'   session) and no value is given, a menu asks which setting to change.
-#'   With `FALSE`, the current settings are only shown.
+#'   Every change is applied immediately. With `FALSE`, the current settings
+#'   are only shown.
 #' @param save_to_project Logical. If `TRUE` (default), the settings are
 #'   written to the `.Rprofile` of the current project. With `FALSE` they
 #'   apply to the current session only. The `.Rprofile` is always updated
@@ -65,11 +66,12 @@ gecko_config <- function(savepath,
 
     if (!length(given) && interactive) {
         gecko_config_show(old, specs)
-        given <- gecko_config_menu(old, specs)
+        gecko_config_menu(specs, save_to_project)
+        return(invisible(old))
     }
 
     if (!length(given)) {
-        if (!interactive) gecko_config_show(old, specs)
+        gecko_config_show(old, specs)
         return(invisible(old))
     }
 
@@ -165,12 +167,21 @@ gecko_config_show <- function(values, specs) {
     invisible(values)
 }
 
-# Interactive menu: returns a (possibly empty) list of new values.
-gecko_config_menu <- function(current, specs) {
-    changes <- list()
-    choices <- c("savepath", "filetype", "quiet")
+# Interactive menu. Every change is applied right away by calling
+# gecko_config() again, so the menu always shows the current values.
+gecko_config_menu <- function(specs, save_to_project) {
+    choices <- names(specs)
+
+    apply_change <- function(args) {
+        tryCatch(
+            do.call(gecko_config,
+                    c(args, list(interactive = FALSE, save_to_project = save_to_project))),
+            error = function(e) message("Not changed: ", conditionMessage(e))
+        )
+    }
 
     repeat {
+        current <- gecko_config_current(specs)
         selection <- utils::menu(
             choices = c(
                 sprintf("savepath (%s)", if (is.null(current$savepath)) "not set" else current$savepath),
@@ -182,17 +193,23 @@ gecko_config_menu <- function(current, specs) {
             title = "Which setting do you want to change?"
         )
 
-        if (selection == 0L) return(changes)
+        if (selection == 0L || selection == 5L) {
+            return(invisible(NULL))
+        }
 
         if (selection <= 3L) {
             nm <- choices[selection]
-            new_value <- gecko_config_prompt(nm, current[[nm]])
-            if (!is.null(new_value)) changes[nm] <- list(new_value)
-        } else if (selection == 4L) {
-            for (nm in names(specs)) changes[nm] <- list(specs[[nm]]$default)
-            message("All settings will be reset to their defaults.")
+            value <- tryCatch(
+                gecko_config_prompt(nm, current[[nm]]),
+                error = function(e) {
+                    message(conditionMessage(e))
+                    NULL
+                }
+            )
+            if (is.null(value)) next
+            apply_change(stats::setNames(list(value), nm))
         } else {
-            return(changes)
+            apply_change(list(reset = TRUE))
         }
     }
 }
