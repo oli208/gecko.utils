@@ -8,7 +8,7 @@
 #' @param full_path The full file path where the plot will be saved.
 #' @param plot_obj The plot object for ggplot2 (if applicable).
 #' @param print_from_device A logical indicating whether to save the plot from the current device (for base R plots).
-#' @param filetype The file type to save the plot. For base R plots, use "png" or "pdf". For ggplot2 plots, use any valid file type (e.g., "png", "pdf", "jpeg", "tiff", etc.)
+#' @param filetype The file type to save the plot. For base R plots, use "png", "pdf", "jpeg" or "tiff". For ggplot2 plots, "svg" is also possible (requires svglite).
 #' @param width,height Plot size in `units`. If `NULL`, the default size of
 #'   8 x 6 inches is used, independent of `units` (so the physical size stays
 #'   the same when only `units` is changed).
@@ -63,9 +63,14 @@ save_plot <- function(full_path, plot_obj = NULL,
             ...
         )
 
-    } else if (filetype == "png") {
+    } else if (filetype %in% c("png", "jpeg", "tiff")) {
+        raster_device <- switch(filetype,
+            png  = grDevices::png,
+            jpeg = grDevices::jpeg,
+            tiff = grDevices::tiff
+        )
         grDevices::dev.copy(
-            grDevices::png,
+            raster_device,
             filename = full_path,
             width    = to_pixels(width_in, "in", dpi),
             height   = to_pixels(height_in, "in", dpi),
@@ -87,14 +92,14 @@ save_plot <- function(full_path, plot_obj = NULL,
         grDevices::dev.off()
 
     } else {
-        stop("Unsupported plot type. Please use ggplot2 or base R plots.", call. = FALSE)
+        stop("Unsupported file type for base R plots: ", filetype, call. = FALSE)
     }
 
     full_path
 }
 
 # Choose the graphics device for a file type: PDF always uses cairo_pdf(),
-# all other formats are left to ggplot2::ggsave().
+# SVG needs svglite, all other formats are left to ggplot2::ggsave().
 resolve_device <- function(filetype, device = NULL) {
     if (!is.null(device)) {
         return(device)
@@ -102,6 +107,9 @@ resolve_device <- function(filetype, device = NULL) {
     if (identical(filetype, "pdf")) {
         check_cairo_available()
         return(grDevices::cairo_pdf)
+    }
+    if (identical(filetype, "svg")) {
+        check_svglite_available()
     }
     NULL
 }

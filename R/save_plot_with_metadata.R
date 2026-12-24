@@ -4,11 +4,17 @@
 #' The filename includes metadata such as the script name, plot name, and current date.
 #' It also supports automatic versioning by maintaining the latest plot version while archiving older versions.
 #'
+#' Informational messages (saving, archiving) can be silenced with
+#' `gecko_config(quiet = TRUE)` or `options(gecko.utils.quiet = TRUE)`.
 #'
 #' @param plot_name A string for the plot's name, which will be part of the filename.
 #' @param plot A ggplot2 plot object. If not provided, defaults to the last ggplot created (`ggplot2::last_plot()`).
-#' @param save_dir Base directory for saving the plot. Uses the project-wide default path if set with `set_figure_save_path()`.
-#' @param filetype The output file format. Supports `"png"`, `"pdf"`, `"jpeg"`, `"tiff"`, etc. For base R plots, use `"png"` or `"pdf"`.
+#' @param save_dir Base directory for saving the plot. Defaults to the project-wide path set with
+#'   [gecko_config()] (option `gecko.utils.savepath`), otherwise the current directory.
+#' @param filetype The output file format: `"png"`, `"pdf"`, `"jpeg"`, `"tiff"` or `"svg"`.
+#'   `"svg"` requires the svglite package. With `use_device = TRUE` (base R plots)
+#'   `"svg"` is not available. Defaults to the option `gecko.utils.filetype` (see
+#'   [gecko_config()]), otherwise `"png"`.
 #' @param prefix `TRUE` (default) adds the script name as a prefix to the filename (see
 #'   [get_current_script_path()] for how it is detected, including Quarto and knitr). A string
 #'   is used as a custom prefix. `FALSE` omits the prefix. If the script name cannot be
@@ -34,7 +40,7 @@
 #'     unless a device is given. Base R plots (`use_device = TRUE`) ignore this argument.
 #'
 #'   All other arguments are passed to `ggplot2::ggsave()` (ggplot2 plots) or to the
-#'   `png()`/`cairo_pdf()` device (base R plots).
+#'   `png()`/`jpeg()`/`tiff()`/`cairo_pdf()` device (base R plots).
 #' @return Returns the full path of the saved plot.
 #'
 #' @examples
@@ -59,17 +65,16 @@
 #' save_plot_with_metadata("base_r_plot", use_device = TRUE)
 #'
 #' @export
-save_plot_with_metadata <- function(plot_name, plot = NULL, save_dir = getOption("figure_save_path", "./"),
-                                    filetype = getOption("gecko.utils_default_filetype", "png"),
+save_plot_with_metadata <- function(plot_name, plot = NULL,
+                                    save_dir = getOption("gecko.utils.savepath", "./"),
+                                    filetype = getOption("gecko.utils.filetype", "png"),
                                     prefix = TRUE, timestamp_format = "%y%m%d", preserve_latest = FALSE,
                                     latest_subdir = "latest", archive_subdir = "archive",
                                     use_device = FALSE, ...) {
 
-    # check if the filetype is valid
-    if (use_device && !filetype %in% c("png", "pdf")) {
-        stop("Unsupported filetype for the plot type. Please use 'png' or 'pdf' for base R plots.")
-    } else if (!use_device && !filetype %in% c("eps", "ps", "tex", "pdf", "jpeg", "tiff", "png", "bmp", "svg", "wmf")) {
-        stop("Unsupported filetype for the plot type. Please use a valid file type for ggplot2 plots.")
+    check_filetype(filetype, use_device)
+    if (filetype == "svg" && is.null(list(...)$device)) {
+        check_svglite_available()
     }
 
     # Normalize and create the main save directory if it doesn't exist
@@ -91,8 +96,8 @@ save_plot_with_metadata <- function(plot_name, plot = NULL, save_dir = getOption
         script_name <- script_name_from_path(get_current_script_path(throw_error_if_missing = FALSE))
         if (is.null(script_name) && is.null(.gecko_state$script_name_hint_shown)) {
             .gecko_state$script_name_hint_shown <- TRUE
-            message("Script name could not be determined; the filename only contains the plot name. ",
-                    "Use `prefix = \"name\"` to set it, or `prefix = FALSE` to silence this hint.")
+            gecko_message("Script name could not be determined; the filename only contains the plot name. ",
+                          "Use `prefix = \"name\"` to set it, or `prefix = FALSE` to silence this hint.")
         }
     } else if (is.character(prefix) && length(prefix) == 1L && nzchar(prefix)) {
         script_name <- prefix
@@ -137,7 +142,7 @@ save_plot_with_metadata <- function(plot_name, plot = NULL, save_dir = getOption
                                       paste0(base_filename, "_", current_date, ".", filetype))
             if (!file.exists(archive_file)) {
                 file.rename(latest_file, archive_file)
-                message(sprintf("Archived old version to: %s", archive_file))
+                gecko_message(sprintf("Archived old version to: %s", archive_file))
             }
         }
         if (!file.rename(write_path, latest_file)) {
@@ -145,6 +150,8 @@ save_plot_with_metadata <- function(plot_name, plot = NULL, save_dir = getOption
         }
         full_path <- latest_file
     }
+
+    gecko_message(sprintf("Saved plot to: %s", full_path))
 
     # Return the path of the saved plot for logging or further use
     return(full_path)
