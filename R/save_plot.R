@@ -9,7 +9,9 @@
 #' @param plot_obj The plot object for ggplot2 (if applicable).
 #' @param print_from_device A logical indicating whether to save the plot from the current device (for base R plots).
 #' @param filetype The file type to save the plot. For base R plots, use "png" or "pdf". For ggplot2 plots, use any valid file type (e.g., "png", "pdf", "jpeg", "tiff", etc.)
-#' @param width,height Plot size in `units`.
+#' @param width,height Plot size in `units`. If `NULL`, the default size of
+#'   8 x 6 inches is used, independent of `units` (so the physical size stays
+#'   the same when only `units` is changed).
 #' @param dpi Resolution for raster formats.
 #' @param units One of `"in"`, `"cm"`, `"mm"`, `"px"`.
 #' @param device Optional graphics device (function or string) passed to
@@ -21,14 +23,19 @@
 save_plot <- function(full_path, plot_obj = NULL,
                       print_from_device = FALSE,
                       filetype = "png",
-                      width = 8,
-                      height = 6,
+                      width = NULL,
+                      height = NULL,
                       dpi = 300,
                       units = c("in", "cm", "mm", "px"),
                       device = NULL,
                       ...) {
 
     units <- match.arg(units)
+
+    # Sizes are handled in inches internally. The default is exactly 8 x 6
+    # inches, which avoids rounding errors from converting back and forth.
+    width_in  <- if (is.null(width))  8 else to_inches(width, units, dpi)
+    height_in <- if (is.null(height)) 6 else to_inches(height, units, dpi)
 
     if (print_from_device) {
         if (grDevices::dev.cur() == 1) {
@@ -49,9 +56,9 @@ save_plot <- function(full_path, plot_obj = NULL,
             filename = full_path,
             plot     = plot_obj,
             device   = resolve_device(filetype, device),
-            width    = width,
-            height   = height,
-            units    = units,
+            width    = width_in,
+            height   = height_in,
+            units    = "in",
             dpi      = dpi,
             ...
         )
@@ -60,8 +67,8 @@ save_plot <- function(full_path, plot_obj = NULL,
         grDevices::dev.copy(
             grDevices::png,
             filename = full_path,
-            width    = to_pixels(width, units, dpi),
-            height   = to_pixels(height, units, dpi),
+            width    = to_pixels(width_in, "in", dpi),
+            height   = to_pixels(height_in, "in", dpi),
             res      = dpi,
             ...
         )
@@ -73,8 +80,8 @@ save_plot <- function(full_path, plot_obj = NULL,
         grDevices::dev.copy(
             grDevices::cairo_pdf,
             filename = full_path,
-            width    = to_inches(width, units, dpi),
-            height   = to_inches(height, units, dpi),
+            width    = width_in,
+            height   = height_in,
             ...
         )
         grDevices::dev.off()

@@ -20,7 +20,7 @@ knitr::opts_chunk$set(
 
 **A utility package for streamlined figure saving and metadata management in R, especially for LaTeX and project-based workflows.**
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![R](https://img.shields.io/badge/R-4.4.2-blue.svg)](https://cran.r-project.org/)
+[![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](LICENSE.md) [![R](https://img.shields.io/badge/R-4.4.2-blue.svg)](https://cran.r-project.org/)
 
 ## Overview
 
@@ -73,19 +73,22 @@ p <- ggplot(iris, aes(x = Sepal.Length, y = Sepal.Width, colour = Species)) +
 
 ```{Save plot, eval=FALSE, include=TRUE}
 # Save plot using save_plot_with_metadata
-save_plot_with_metadata(plot_name = "scatterplot", save_dir = "images", width = 10, height = 7)
+save_plot_with_metadata(plot_name = "scatterplot", plot = p, save_dir = "images", width = 10, height = 7)
 ```
 
 There are several arguments you can use with `save_plot_with_metadata()` to customize the file name.
 With the example above, the saved figure will be named `scriptname_scatterplot_210920.png` and saved in the `images/` directory.
 The aim is to make it easier to identify the script that generated the figure and when it was created.
 
-The `persist_latest` argument is particularly useful when you want to save the latest version of a figure, want to keep different version of a plot and you use LaTex or other tools that require a specific file name.
-In this case, the function saves the newest figure without a date in the filename, moving older versions to an archive folder.
+The `preserve_latest` argument is particularly useful when you want to save the latest version of a figure, want to keep different version of a plot and you use LaTex or other tools that require a specific file name.
+In this case, the function saves the newest figure without a date in the filename.
+The first export of a day moves the previous version to an archive folder (one backup per day, i.e. the state before that day's work).
+Further exports on the same day only overwrite the latest file.
+To keep more versions per day, add a time to `timestamp_format`, e.g. `"%y%m%d_%H%M%S"`.
 
-```{r Save plot preserve_latest, eval=FALSE, message=FALSE, include=FALSE}
+```{r Save plot preserve_latest, eval=FALSE, message=FALSE, include=TRUE}
 # Save plot using save_plot_with_metadata
-save_plot_with_metadata(plot_name = "scatterplot", save_dir = "images", preserve_latest = T, width = 10, height = 7)
+save_plot_with_metadata(plot_name = "scatterplot", plot = p, save_dir = "images", preserve_latest = TRUE, width = 10, height = 7)
 ```
 
 The file structure will look like this:
