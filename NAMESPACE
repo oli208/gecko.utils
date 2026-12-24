@@ -3,6 +3,7 @@
 S3method(ggplot_add,figure_info)
 export("meta_data<-")
 export(figure_info)
+export(gecko_config)
 export(get_current_script_path)
 export(ggsave_custom)
 export(ggsave_latex)
