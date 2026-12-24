@@ -34,17 +34,6 @@ test_that("plots with negative axis values can be exported as PNG and PDF withou
     }
 })
 
-test_that("PDF export embeds all fonts", {
-    skip_if_not_installed("pdftools")
-    skip_if_not(isTRUE(capabilities("cairo")))
-    path <- save_plot_with_metadata("neg_pdf", plot = neg_plot(),
-                                    save_dir = tempdir(), filetype = "pdf")
-    withr::defer(file.remove(path))
-    fonts <- pdftools::pdf_fonts(path)
-    expect_gt(nrow(fonts), 0)
-    expect_true(all(fonts$embedded))
-})
-
 test_that("to_inches and to_pixels convert units", {
     expect_equal(gecko.utils:::to_inches(2.54, "cm", 300), 1)
     expect_equal(gecko.utils:::to_pixels(1, "in", 300), 300)

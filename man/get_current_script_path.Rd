@@ -12,17 +12,25 @@ get_current_script_path(only_filename = FALSE, throw_error_if_missing = TRUE)
 \item{throw_error_if_missing}{Logical; if \code{TRUE}, throws an error if the path cannot be determined. If \code{FALSE}, returns \code{NULL}. Defaults to \code{TRUE}.}
 }
 \value{
-A string with either the full normalized path or just the filename of the current script, based on \code{only_filename}.
+A string with either the full path or just the filename of the current script, based on \code{only_filename}.
 }
 \description{
-This function attempts to retrieve the path of the currently active script
-in RStudio or the currently sourced script in non-interactive sessions.
-If neither is available, it will return \code{NULL} or throw an error based on the specified \code{throw_error_if_missing} parameter.
+Tries several sources in a fixed order and returns the first match:
+\enumerate{
+\item the Quarto environment variable \code{QUARTO_DOCUMENT_FILE} (file name only),
+\item the document currently rendered by knitr (\code{knitr::current_input()}),
+\item the file run via \code{source()} or \code{Rscript},
+\item the active editor tab in RStudio (interactive sessions only).
+}
 }
 \details{
-Returns \code{NULL} if the script path cannot be determined and \code{throw_error_if_missing} is set to \code{FALSE}.
+The RStudio editor is checked last on purpose: when a script is started via
+\code{source()} while another tab is active, the active tab would be wrong.
+
+Returns \code{NULL} if the script path cannot be determined and \code{throw_error_if_missing} is \code{FALSE}.
+For Quarto documents the file name refers to the rendered document and may carry the extension \code{.rmarkdown}.
 }
 \examples{
-get_current_script_path() # Returns full path if available
-get_current_script_path(only_filename = TRUE) # Returns only the filename of current file
+get_current_script_path(throw_error_if_missing = FALSE)
+get_current_script_path(only_filename = TRUE, throw_error_if_missing = FALSE)
 }

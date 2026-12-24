@@ -27,12 +27,20 @@ save_plot_with_metadata(
 
 \item{filetype}{The output file format. Supports \code{"png"}, \code{"pdf"}, \code{"jpeg"}, \code{"tiff"}, etc. For base R plots, use \code{"png"} or \code{"pdf"}.}
 
-\item{prefix}{A logical or string indicating whether the script name should be included as a prefix in the filename. If a string is provided, it will be used as a custom prefix.}
+\item{prefix}{\code{TRUE} (default) adds the script name as a prefix to the filename (see
+\code{\link[=get_current_script_path]{get_current_script_path()}} for how it is detected, including Quarto and knitr). A string
+is used as a custom prefix. \code{FALSE} omits the prefix. If the script name cannot be
+determined, only \code{plot_name} is used and a hint is shown once per session.}
 
-\item{timestamp_format}{The date format used in filenames (default: \code{"\%y\%m\%d"}).}
+\item{timestamp_format}{The date format used in filenames (default: \code{"\%y\%m\%d"}).
+With \code{preserve_latest = TRUE} it also names the archive file. Add a time
+(e.g. \code{"\%y\%m\%d_\%H\%M\%S"}) to keep more than one archived version per day.}
 
-\item{preserve_latest}{A logical indicating whether only the latest file version should be stored
-with a consistent filename, without a date suffix.}
+\item{preserve_latest}{Logical. If \code{TRUE}, the newest export is stored without
+a date suffix in \code{latest_subdir}. The first export of a day moves the previous
+file to \code{archive_subdir} with the current date (one backup per day, i.e. the
+state before today's work). Further exports on the same day only overwrite
+the latest file. The old file is only replaced after the new export succeeded.}
 
 \item{latest_subdir}{The subdirectory where the latest version of the plot is stored when \code{preserve_latest = TRUE}.}
 
@@ -40,7 +48,19 @@ with a consistent filename, without a date suffix.}
 
 \item{use_device}{Logical. If \code{TRUE}, the function will save from the active graphics device (useful for base R plots).}
 
-\item{...}{Additional arguments for \code{ggsave()} (ggplot2) or \code{png()} (base R), such as width, height, etc.}
+\item{...}{Further arguments for the export:
+\itemize{
+\item \code{width}, \code{height}: plot size in \code{units}. Default is 8 x 6 inches; the default is
+converted if only \code{units} is changed.
+\item \code{units}: one of \code{"in"} (default), \code{"cm"}, \code{"mm"} or \code{"px"}.
+\item \code{dpi}: resolution for raster formats (default 300).
+\item \code{device}: optional graphics device (function or string), only used for ggplot2
+plots (\code{use_device = FALSE}). PDF files are written with \code{grDevices::cairo_pdf()}
+unless a device is given. Base R plots (\code{use_device = TRUE}) ignore this argument.
+}
+
+All other arguments are passed to \code{ggplot2::ggsave()} (ggplot2 plots) or to the
+\code{png()}/\code{cairo_pdf()} device (base R plots).}
 }
 \value{
 Returns the full path of the saved plot.

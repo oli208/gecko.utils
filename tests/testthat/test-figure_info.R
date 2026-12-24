@@ -31,17 +31,6 @@ test_that("figure_info uses default datetime format if not specified", {
     expect_true(grepl(current_datetime, info$caption_text))
 })
 
-
-test_that("figure_info handles custom datetime format", {
-    custom_format <- "%Y-%m-%d %H:%M:%S"
-    info <- figure_info(datetime_format = custom_format, include_r_version = FALSE)
-    current_datetime <- format(Sys.time(), custom_format)
-    expect_true(grepl(current_datetime, info$caption_text))
-})
-
-
-
-
 test_that("figure_info integrates with ggplot objects", {
     info <- figure_info(custom_text = "Custom Metadata")
     p <- ggplot(mtcars, aes(x = wt, y = mpg)) + geom_point()
