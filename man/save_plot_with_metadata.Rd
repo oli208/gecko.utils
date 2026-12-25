@@ -7,8 +7,8 @@
 save_plot_with_metadata(
   plot_name,
   plot = NULL,
-  save_dir = getOption("figure_save_path", "./"),
-  filetype = getOption("gecko.utils_default_filetype", "png"),
+  save_dir = gecko_default_save_dir(),
+  filetype = getOption("gecko.utils.filetype", "png"),
   prefix = TRUE,
   timestamp_format = "\%y\%m\%d",
   preserve_latest = FALSE,
@@ -23,9 +23,17 @@ save_plot_with_metadata(
 
 \item{plot}{A ggplot2 plot object. If not provided, defaults to the last ggplot created (\code{ggplot2::last_plot()}).}
 
-\item{save_dir}{Base directory for saving the plot. Uses the project-wide default path if set with \code{set_figure_save_path()}.}
+\item{save_dir}{Base directory for saving the plot. If not given, the path set with
+\code{\link[=gecko_config]{gecko_config()}} (option \code{gecko.utils.savepath}) is used. A relative path from this
+setting is resolved relative to the project root (RStudio project, R package or git
+repository), independent of the working directory. Without a setting, the current
+directory is used. A \code{save_dir} that you pass explicitly is interpreted relative to the
+working directory, as usual.}
 
-\item{filetype}{The output file format. Supports \code{"png"}, \code{"pdf"}, \code{"jpeg"}, \code{"tiff"}, etc. For base R plots, use \code{"png"} or \code{"pdf"}.}
+\item{filetype}{The output file format: \code{"png"}, \code{"pdf"}, \code{"jpeg"}, \code{"tiff"} or \code{"svg"}.
+\code{"svg"} requires the svglite package. With \code{use_device = TRUE} (base R plots)
+\code{"svg"} is not available. Defaults to the option \code{gecko.utils.filetype} (see
+\code{\link[=gecko_config]{gecko_config()}}), otherwise \code{"png"}.}
 
 \item{prefix}{\code{TRUE} (default) adds the script name as a prefix to the filename (see
 \code{\link[=get_current_script_path]{get_current_script_path()}} for how it is detected, including Quarto and knitr). A string
@@ -60,7 +68,7 @@ unless a device is given. Base R plots (\code{use_device = TRUE}) ignore this ar
 }
 
 All other arguments are passed to \code{ggplot2::ggsave()} (ggplot2 plots) or to the
-\code{png()}/\code{cairo_pdf()} device (base R plots).}
+\code{png()}/\code{jpeg()}/\code{tiff()}/\code{cairo_pdf()} device (base R plots).}
 }
 \value{
 Returns the full path of the saved plot.
@@ -69,6 +77,10 @@ Returns the full path of the saved plot.
 A flexible function to save plots (ggplot2, base R, etc.) with a customizable filename.
 The filename includes metadata such as the script name, plot name, and current date.
 It also supports automatic versioning by maintaining the latest plot version while archiving older versions.
+}
+\details{
+Informational messages (saving, archiving) can be silenced with
+\code{gecko_config(quiet = TRUE)} or \code{options(gecko.utils.quiet = TRUE)}.
 }
 \examples{
 library(ggplot2)

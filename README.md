@@ -6,7 +6,8 @@
 **A utility package for streamlined figure saving and metadata
 management in R, especially for LaTeX and project-based workflows.**
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: GPL
+v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](LICENSE.md)
 [![R](https://img.shields.io/badge/R-4.4.2-blue.svg)](https://cran.r-project.org/)
 
 ## Overview
@@ -32,6 +33,9 @@ features, so you can focus on your analysis instead of managing files.
   and save the latest version in a subfolder, so that figures can be
   easily referenced from the latest file (without cluttering file names
   with dates).
+- `gecko_config()`: Shows and sets project defaults (figure save path,
+  default file type, quiet mode), either directly or through an
+  interactive menu.
 - `show_meta_data()`: Displays metadata for a given data frame,
   including column descriptions, units, and other relevant attributes.
   Before you have to use `meta_data()` to assign metadata to a data
@@ -58,7 +62,8 @@ devtools::install_github("oli208/gecko.utils")
 The function `save_plot_with_metadata()` allows you to save a figure
 with a custom file name that includes the script name and creation date.
 This improves traceability and ensures you can quickly identify figures
-based on their origin.
+based on their origin. Supported file types are `png`, `pdf`, `jpeg`,
+`tiff` and `svg` (`svg` requires the `svglite` package).
 
 ``` r
 library(gecko.utils)
@@ -77,20 +82,31 @@ p <- ggplot(iris, aes(x = Sepal.Length, y = Sepal.Width, colour = Species)) +
 
 ``` save
 # Save plot using save_plot_with_metadata
-save_plot_with_metadata(plot_name = "scatterplot", save_dir = "images", width = 10, height = 7)
+save_plot_with_metadata(plot_name = "scatterplot", plot = p, save_dir = "images", width = 10, height = 7)
 ```
 
 There are several arguments you can use with `save_plot_with_metadata()`
 to customize the file name. With the example above, the saved figure
 will be named `scriptname_scatterplot_210920.png` and saved in the
 `images/` directory. The aim is to make it easier to identify the script
-that generated the figure and when it was created.
+that generated the figure and when it was created. If you set a default
+save path with `gecko_config()` (see below), you can leave out
+`save_dir`.
 
-The `persist_latest` argument is particularly useful when you want to
+The `preserve_latest` argument is particularly useful when you want to
 save the latest version of a figure, want to keep different version of a
 plot and you use LaTex or other tools that require a specific file name.
 In this case, the function saves the newest figure without a date in the
-filename, moving older versions to an archive folder.
+filename. The first export of a day moves the previous version to an
+archive folder (one backup per day, i.e. the state before that day’s
+work). Further exports on the same day only overwrite the latest file.
+To keep more versions per day, add a time to `timestamp_format`,
+e.g. `"%y%m%d_%H%M%S"`.
+
+``` r
+# Save plot using save_plot_with_metadata
+save_plot_with_metadata(plot_name = "scatterplot", plot = p, save_dir = "images", preserve_latest = TRUE, width = 10, height = 7)
+```
 
 The file structure will look like this:
 
@@ -137,22 +153,40 @@ p +
   figure_info()
 ```
 
-<img src="man/figures/README-figure_info_theme_gecko-1.png" width="80%" style="display: block; margin: auto;" />
+<img src="man/figures/README-figure_info_theme_gecko-1.png" alt="" width="80%" style="display: block; margin: auto;" />
 
-### 4. Set the Figure Save Path for the Current Project
+### 4. Set Project Defaults with `gecko_config()`
 
-The gecko.utils package has the possibility to get the figure save path
-for the current project. This is useful when you are working with
-R-Projects and want to save the figures in a specific folder. After
-running the function `set_figure_save_path()` the path to the specified
-folder in the current project is saved in the project in the
-`.Rprofile`. This path can be used in the `save_plot_with_metadata()`
-function to save the figures in the specified folder, without the need
-to specify the path to the folder every time.
+`gecko_config()` shows and sets the defaults of the package: the folder
+for your figures (`savepath`), the default file type (`filetype`) and
+whether the package prints informational messages (`quiet`). This is
+useful when you work in R projects (RStudio project, R package or git
+repository) and want to save figures in a specific folder without
+repeating the path in every call.
+
+Called without arguments in an interactive session, it shows the current
+settings and a menu to change them. Every change takes effect
+immediately. You can also set everything directly:
 
 ``` r
-set_figure_save_path()
+# Show the settings and change them interactively
+gecko_config()
+
+# Set the values directly
+gecko_config(savepath = "images", filetype = "pdf")
+
+# Go back to the defaults
+gecko_config(reset = TRUE)
 ```
+
+A relative `savepath` is always resolved from the project root, no
+matter which working directory your script runs in. The settings are
+applied immediately and stored in a block of the project’s `.Rprofile`,
+so they are available again in the next session. Use
+`save_to_project = FALSE` to change them for the current session only.
+If you attach the package, it prints the active settings. Use
+`suppressPackageStartupMessages()` or `gecko_config(quiet = TRUE)` to
+silence this and other informational messages.
 
 ## Metadata viewer
 
@@ -245,15 +279,27 @@ RStudio.
 ``` r
 # Show metadata in the console
 show_meta_data(airquality)
-#> # A tibble: 6 × 4
-#>   Column  Class   Description                                              Unit 
-#>   <chr>   <chr>   <chr>                                                    <chr>
-#> 1 Ozone   integer Mean Ozone concentration from 1300 to 1500 hours at Roo… ppb  
-#> 2 Solar.R integer Solar radiation in the frequency band 4000–7700 Angstro… Lang…
-#> 3 Wind    numeric Average wind speed at 0700 and 1000 hours at LaGuardia … mph  
-#> 4 Temp    integer Maximum daily temperature at LaGuardia Airport           F    
-#> 5 Month   integer Month of measurement                                     -    
-#> 6 Day     integer Day of the month                                         -
+#>    Column   Class
+#> 1   Ozone integer
+#> 2 Solar.R integer
+#> 3    Wind numeric
+#> 4    Temp integer
+#> 5   Month integer
+#> 6     Day integer
+#>                                                                                         Description
+#> 1                              Mean Ozone concentration from 1300 to 1500 hours at Roosevelt Island
+#> 2 Solar radiation in the frequency band 4000–7700 Angstroms from 0800 to 1200 hours at Central Park
+#> 3                                    Average wind speed at 0700 and 1000 hours at LaGuardia Airport
+#> 4                                                    Maximum daily temperature at LaGuardia Airport
+#> 5                                                                              Month of measurement
+#> 6                                                                                  Day of the month
+#>      Unit
+#> 1     ppb
+#> 2 Langley
+#> 3     mph
+#> 4       F
+#> 5       -
+#> 6       -
 ```
 
 For better readability, metadata can also be displayed in RStudio’s

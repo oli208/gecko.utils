@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
   comment = "#>",
   fig.path = "man/figures/README-",
   fig.width = 6, 
-  fig.height = 6 * 0.618,  # Golden rectangles!
+  fig.height = 6 * 0.618,
   fig.align = "center", 
   out.width = "80%"
 )
