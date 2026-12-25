@@ -3,13 +3,13 @@
 S3method(ggplot_add,figure_info)
 export("meta_data<-")
 export(figure_info)
+export(gecko_config)
 export(get_current_script_path)
 export(ggsave_custom)
 export(ggsave_latex)
 export(meta_data)
 export(parse_metadata)
 export(save_plot_with_metadata)
-export(set_figure_save_path)
 export(show_meta_data)
 export(theme_gecko)
 import(ggplot2)
@@ -30,7 +30,6 @@ importFrom(reactable,
   reactable,
   reactableTheme
 )
-importFrom(rprojroot,find_rstudio_root_file)
 importFrom(rstudioapi,
   getActiveDocumentContext,
   isAvailable

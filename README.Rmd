@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
   comment = "#>",
   fig.path = "man/figures/README-",
   fig.width = 6, 
-  fig.height = 6 * 0.618,  # Golden rectangles!
+  fig.height = 6 * 0.618,
   fig.align = "center", 
   out.width = "80%"
 )
@@ -33,6 +33,7 @@ Whether you are working on a manuscript, report, or project that heavily relies 
 -   `theme_gecko()`: A custom `ggplot2` theme with a clean, minimalistic design.
 -   `figure_info()`: Adds metadata (such as the R script name, creation date, and R version) directly to plot captions.
 -   `save_plot_with_metadata()`: Saves `ggplot2` and base R figures with structured file names, including the script name and creation date. There is an option to automatically archive older versions of figures and save the latest version in a subfolder, so that figures can be easily referenced from the latest file (without cluttering file names with dates).
+-   `gecko_config()`: Shows and sets project defaults (figure save path, default file type, quiet mode), either directly or through an interactive menu.
 -   `show_meta_data()`: Displays metadata for a given data frame, including column descriptions, units, and other relevant attributes. Before you have to use `meta_data()` to assign metadata to a data frame. 
 
 ## Installation
@@ -55,6 +56,7 @@ devtools::install_github("oli208/gecko.utils")
 
 The function `save_plot_with_metadata()` allows you to save a figure with a custom file name that includes the script name and creation date.
 This improves traceability and ensures you can quickly identify figures based on their origin.
+Supported file types are `png`, `pdf`, `jpeg`, `tiff` and `svg` (`svg` requires the `svglite` package).
 
 ```{r create example plot}
 library(gecko.utils)
@@ -79,6 +81,7 @@ save_plot_with_metadata(plot_name = "scatterplot", plot = p, save_dir = "images"
 There are several arguments you can use with `save_plot_with_metadata()` to customize the file name.
 With the example above, the saved figure will be named `scriptname_scatterplot_210920.png` and saved in the `images/` directory.
 The aim is to make it easier to identify the script that generated the figure and when it was created.
+If you set a default save path with `gecko_config()` (see below), you can leave out `save_dir`.
 
 The `preserve_latest` argument is particularly useful when you want to save the latest version of a figure, want to keep different version of a plot and you use LaTex or other tools that require a specific file name.
 In this case, the function saves the newest figure without a date in the filename.
@@ -140,16 +143,30 @@ p +
   figure_info()
 ```
 
-### 4. Set the Figure Save Path for the Current Project
+### 4. Set Project Defaults with `gecko_config()`
 
-The gecko.utils package has the possibility to get the figure save path for the current project.
-This is useful when you are working with R-Projects and want to save the figures in a specific folder.
-After running the function `set_figure_save_path()` the path to the specified folder in the current project is saved in the project in the `.Rprofile`.
-This path can be used in the `save_plot_with_metadata()` function to save the figures in the specified folder, without the need to specify the path to the folder every time.
+`gecko_config()` shows and sets the defaults of the package: the folder for your figures (`savepath`), the default file type (`filetype`) and whether the package prints informational messages (`quiet`).
+This is useful when you work in R projects (RStudio project, R package or git repository) and want to save figures in a specific folder without repeating the path in every call.
 
-```{r get_project_path, eval=FALSE, message=FALSE, warning=FALSE, include=TRUE}
-set_figure_save_path()
+Called without arguments in an interactive session, it shows the current settings and a menu to change them.
+Every change takes effect immediately.
+You can also set everything directly:
+
+```{r gecko_config, eval=FALSE, include=TRUE}
+# Show the settings and change them interactively
+gecko_config()
+
+# Set the values directly
+gecko_config(savepath = "images", filetype = "pdf")
+
+# Go back to the defaults
+gecko_config(reset = TRUE)
 ```
+
+A relative `savepath` is always resolved from the project root, no matter which working directory your script runs in.
+The settings are applied immediately and stored in a block of the project's `.Rprofile`, so they are available again in the next session.
+Use `save_to_project = FALSE` to change them for the current session only.
+If you attach the package, it prints the active settings. Use `suppressPackageStartupMessages()` or `gecko_config(quiet = TRUE)` to silence this and other informational messages.
 
 ## Metadata viewer
 The Metadata Viewer provides an approach to managing metadata in data frames. It allows users to dynamically display metadata such as descriptions, units and additional information. Metadata is stored directly as attributes of each column, ensuring accessibility and avoiding clutter with multiple data frames.
