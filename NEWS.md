@@ -1,6 +1,8 @@
 # gecko.utils (development version)
 
-* New `gecko_config()` to show and set the default save path, file type and the quiet mode. Settings can be given directly or chosen interactively and are stored in a managed block in the project's `.Rprofile`. The options are named `gecko.utils.savepath`, `gecko.utils.filetype` and `gecko.utils.quiet`.
+* New `gecko_config()` to show and set the default save path, file type and the quiet mode. Settings can be given directly or chosen interactively (every change applies immediately) and are stored in a managed block in the project's `.Rprofile`. The options are named `gecko.utils.savepath`, `gecko.utils.filetype` and `gecko.utils.quiet`. A relative save path is resolved from the project root, independent of the working directory.
+* `set_figure_save_path()` was removed. Use `gecko_config(savepath = ...)` instead. The old option `figure_save_path` is no longer read.
+* Attaching the package prints the version, the configured save path and the default file type, with a hint to `gecko_config()` if no save path is set. Use `suppressPackageStartupMessages()` or `gecko_config(quiet = TRUE)` to silence it.
 * `save_plot_with_metadata()`: supported file types are now `png`, `pdf`, `jpeg`, `tiff` and `svg`. `eps`, `ps`, `tex`, `wmf` and `bmp` were removed. `svg` needs the svglite package and gives an installation hint if it is missing. With `use_device = TRUE`, `jpeg` and `tiff` can be copied from the active device as well.
 * Informational messages of the package (saving, archiving, script name hint) go through one helper and can be silenced with `gecko_config(quiet = TRUE)` or `options(gecko.utils.quiet = TRUE)`. `save_plot_with_metadata()` reports the saved path.
 * `save_plot_with_metadata()` reads its defaults from `gecko.utils.savepath` and `gecko.utils.filetype`.

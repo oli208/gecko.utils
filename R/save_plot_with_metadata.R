@@ -9,8 +9,12 @@
 #'
 #' @param plot_name A string for the plot's name, which will be part of the filename.
 #' @param plot A ggplot2 plot object. If not provided, defaults to the last ggplot created (`ggplot2::last_plot()`).
-#' @param save_dir Base directory for saving the plot. Defaults to the project-wide path set with
-#'   [gecko_config()] (option `gecko.utils.savepath`), otherwise the current directory.
+#' @param save_dir Base directory for saving the plot. If not given, the path set with
+#'   [gecko_config()] (option `gecko.utils.savepath`) is used. A relative path from this
+#'   setting is resolved relative to the project root (RStudio project, R package or git
+#'   repository), independent of the working directory. Without a setting, the current
+#'   directory is used. A `save_dir` that you pass explicitly is interpreted relative to the
+#'   working directory, as usual.
 #' @param filetype The output file format: `"png"`, `"pdf"`, `"jpeg"`, `"tiff"` or `"svg"`.
 #'   `"svg"` requires the svglite package. With `use_device = TRUE` (base R plots)
 #'   `"svg"` is not available. Defaults to the option `gecko.utils.filetype` (see
@@ -66,7 +70,7 @@
 #'
 #' @export
 save_plot_with_metadata <- function(plot_name, plot = NULL,
-                                    save_dir = getOption("gecko.utils.savepath", "./"),
+                                    save_dir = gecko_default_save_dir(),
                                     filetype = getOption("gecko.utils.filetype", "png"),
                                     prefix = TRUE, timestamp_format = "%y%m%d", preserve_latest = FALSE,
                                     latest_subdir = "latest", archive_subdir = "archive",

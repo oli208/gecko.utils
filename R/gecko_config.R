@@ -5,12 +5,15 @@
 #' Settings are stored as R options and written to the `.Rprofile` of the
 #' current project, so they apply again in every new session.
 #'
-#' @param savepath Character. Directory for saved figures, relative to the
-#'   project root (e.g. `"images"`).
+#' @param savepath Character. Directory for saved figures. A relative path is
+#'   resolved relative to the project root (RStudio project, R package or git
+#'   repository), so it does not depend on the working directory. Absolute
+#'   paths are used as they are. Outside a project a relative path refers to
+#'   the working directory.
 #' @param filetype Character. Default file type, one of `"png"`, `"pdf"`,
 #'   `"jpeg"`, `"tiff"` or `"svg"`.
 #' @param quiet Logical. If `TRUE`, informational messages from the package
-#'   are suppressed.
+#'   (including the startup message) are suppressed.
 #' @param interactive Logical. If `TRUE` (the default in an interactive
 #'   session) and no value is given, a menu asks which setting to change.
 #'   Every change is applied immediately. With `FALSE`, the current settings
@@ -105,7 +108,7 @@ gecko_config_specs <- function() {
                 if (!is.character(value) || length(value) != 1L || !nzchar(value)) {
                     stop("`savepath` must be a single non-empty string.", call. = FALSE)
                 }
-                if (grepl("[<>:\"|?*]", value)) {
+                if (grepl("[<>:\"|?*]", sub("^[A-Za-z]:", "", value))) {
                     stop("Invalid `savepath`: ", value, ". Avoid the characters < > : \" | ? *.",
                          call. = FALSE)
                 }
@@ -147,7 +150,8 @@ gecko_config_current <- function(specs) {
     values
 }
 
-# Print the settings and mark values that are not set explicitly.
+# Print the settings and mark values that are not set explicitly. A relative
+# save path is shown together with the directory it resolves to.
 gecko_config_show <- function(values, specs) {
     is_default <- vapply(names(specs), function(nm) {
         is.null(getOption(specs[[nm]]$option))
@@ -159,9 +163,17 @@ gecko_config_show <- function(values, specs) {
         paste0("\"", value, "\"")
     }
 
-    lines <- sprintf("  %-8s %s%s",
+    resolved <- vapply(names(values), function(nm) {
+        value <- values[[nm]]
+        if (nm != "savepath" || is.null(value)) return("")
+        full <- gecko_resolve_path(value)
+        if (identical(full, value)) "" else paste0("  -> ", full)
+    }, character(1))
+
+    lines <- sprintf("  %-8s %s%s%s",
                      names(values),
                      vapply(values, format_value, character(1)),
+                     resolved,
                      ifelse(is_default, "  (default)", ""))
     message("gecko.utils settings\n", paste(lines, collapse = "\n"))
     invisible(values)
@@ -217,15 +229,16 @@ gecko_config_menu <- function(specs, save_to_project) {
 # Ask for a single value. Returns NULL when the user cancels.
 gecko_config_prompt <- function(name, current) {
     if (name == "savepath") {
-        path <- readline(sprintf("Directory for figures [%s]: ",
+        path <- readline(sprintf("Directory for figures, relative to the project root [%s]: ",
                                  if (is.null(current)) "not set" else current))
         if (!nzchar(path)) return(NULL)
-        if (!dir.exists(path)) {
-            create <- utils::askYesNo(sprintf("Directory '%s' does not exist. Create it?", path),
+        full <- gecko_resolve_path(path)
+        if (!dir.exists(full)) {
+            create <- utils::askYesNo(sprintf("Directory '%s' does not exist. Create it?", full),
                                       default = TRUE)
             if (isTRUE(create)) {
-                dir.create(path, recursive = TRUE)
-                message("Directory created: ", path)
+                dir.create(full, recursive = TRUE)
+                message("Directory created: ", full)
             } else {
                 stop("Directory does not exist and was not created.", call. = FALSE)
             }
