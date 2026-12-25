@@ -56,6 +56,7 @@ devtools::install_github("oli208/gecko.utils")
 
 The function `save_plot_with_metadata()` allows you to save a figure with a custom file name that includes the script name and creation date.
 This improves traceability and ensures you can quickly identify figures based on their origin.
+Supported file types are `png`, `pdf`, `jpeg`, `tiff` and `svg` (`svg` requires the `svglite` package).
 
 ```{r create example plot}
 library(gecko.utils)
@@ -86,7 +87,7 @@ The `preserve_latest` argument is particularly useful when you want to save the 
 In this case, the function saves the newest figure without a date in the filename.
 The first export of a day moves the previous version to an archive folder (one backup per day, i.e. the state before that day's work).
 Further exports on the same day only overwrite the latest file.
-To keep more versions per day, add a time to `timestamp_format`, e.g. "%y%m%d_%H%M%S".
+To keep more versions per day, add a time to `timestamp_format`, e.g. `"%y%m%d_%H%M%S"`.
 
 ```{r Save plot preserve_latest, eval=FALSE, message=FALSE, include=TRUE}
 # Save plot using save_plot_with_metadata
@@ -243,7 +244,7 @@ show_meta_data(airquality)
 ```
 
 For better readability, metadata can also be displayed in RStudio's Viewer tab as an interactive table.
-To display the metadata in the Viewer tab, use the `show_in_viewer` argument.
+To display the metadata in the Viewer tab in RStudio, use the `show_in_viewer` argument.
 
 ```{r show-metadata-viewer, eval=FALSE}
 # Show metadata in the Viewer tab
@@ -257,7 +258,7 @@ You can also filter the displayed metadata to only show specific fields, such as
 
 ```{r show-selected-fields, eval=FALSE}
 # Show only Description in the Viewer tab
-show_meta_data(airquality, use_in_viewer = TRUE, show_in_viewer = TRUE)
+show_meta_data(airquality, fields = c("Description"), show_in_viewer = TRUE)
 ```
 
 ------------------------------------------------------------------------
@@ -268,14 +269,14 @@ Contributions are welcome!
 If you would like to contribute:
 
 1.  Fork the repository.
-2.  Create a new branch (`git checkout -b feature/old-branch`).
+2.  Create a new branch (`git checkout -b feature-branch`).
 3.  Make your changes.
-4.  Push your branch (`git push origin feature-old-branch`).
+4.  Push your branch (`git push origin feature-branch`).
 5.  Create a pull request.
 
 ## Feedback
 
-If you encounter any bugs or have suggestions for new features, please contact us via the [GitHub issues page](https://github.com/oli208/gecko.utils/issues).
+If you encounter any bugs or have suggestions for new features, please feel free to open an issue on the [GitHub issues page](https://github.com/oli208/gecko.utils/issues).
 
 ------------------------------------------------------------------------
 
