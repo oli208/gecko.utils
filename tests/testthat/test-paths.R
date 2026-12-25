@@ -49,7 +49,7 @@ test_that("an absolute savepath is used as it is", {
 
 test_that("without a project a relative savepath refers to the working directory", {
   skip_if(!is.null(gecko.utils:::gecko_project_root()), "temporary directory is inside a project")
-  withr::local_dir(withr::tempdir())
+  withr::local_dir(withr::local_tempdir())
   withr::local_options(gecko.utils.savepath = "figs")
   expect_equal(gecko.utils:::gecko_default_save_dir(), "figs")
 })
