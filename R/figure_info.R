@@ -56,20 +56,20 @@ figure_info <- function(custom_text = NULL, include_r_version = TRUE, datetime_f
   structure(list(caption_text = caption_text), class = "figure_info")
 }
 
-# Define the ggplot_add method for figure_info class
+#' @importFrom ggplot2 ggplot_add
 #' @export
-ggplot_add.figure_info <- function(object, plot, object_name) {
-  # Check if the plot already has a caption
+ggplot_add.figure_info <- function(object, plot, ...) {
   if (!is.null(plot$labels$caption)) {
-    warning("The plot already has a caption. `figure_info()` did not overwrite it.")
-  } else {
-    # Add the generated caption to the plot
-    plot <- plot + labs(caption = object$caption_text) +
-        # increase the margin between the plot and the caption
-        theme(plot.caption = element_text(margin = margin(t = 10)))
-
+    warning(
+      "The plot already has a caption. `figure_info()` did not overwrite it.",
+      call. = FALSE
+    )
+    return(plot)
   }
-  plot
+
+  plot +
+    ggplot2::labs(caption = object$caption_text) +
+    ggplot2::theme(
+      plot.caption = ggplot2::element_text(margin = ggplot2::margin(t = 10))
+    )
 }
-
-

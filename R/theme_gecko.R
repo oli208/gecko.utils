@@ -1,101 +1,69 @@
-#' Custom theme for ggplot2
+#' Gecko theme for ggplot2
 #'
-#' A clean, minimalistic ggplot2 theme based on `theme_linedraw()` with
-#' adjustable text sizes. The theme does not set any font family, so ggplot2's
-#' default font of the active graphics device is used.
+#' Returns a complete theme without adding guides or figure information.
+#' Use [style_gecko()] to add the theme, guide defaults and an optional
+#' figure caption to an individual plot.
 #'
-#' @param title_size Font size for the plot title. Defaults to 20.
-#' @param subtitle_size Font size for the plot subtitle. Defaults to 14.
-#' @param caption_size Font size for the plot caption. Defaults to 9.
-#' @param axis_title_size Font size for the axis titles. Defaults to 12.
-#' @param axis_text_size Font size for the axis text. Defaults to 11.
+#' The default font family is determined by the graphics device. Text
+#' metrics can differ between devices, so PNG and PDF need not look identical.
 #'
-#' @return A ggplot2 theme object.
-#' @import ggplot2
+#' @param title_size Plot title size in points.
+#' @param subtitle_size Plot subtitle size in points.
+#' @param caption_size Plot caption size in points.
+#' @param axis_title_size Axis and legend title size in points.
+#' @param axis_text_size Axis and legend text size in points.
+#' @param mode Colour mode: `"light"` or `"dark"`.
+#' @param accent Optional accent colour passed to [ggplot2::theme_linedraw()].
+#'   This does not install a colour or fill scale.
 #'
-#' @examples
-#' library(ggplot2)
-#'
-#' data <- within(mtcars, {
-#'   vs <- factor(vs, labels = c("V-shaped", "Straight"))
-#'   am <- factor(am, labels = c("Automatic", "Manual"))
-#'   cyl <- factor(cyl)
-#'   gear <- factor(gear)
-#' })
-#'
-#' ggplot(data) +
-#'   geom_point(aes(x = wt, y = mpg, colour = am)) +
-#'   labs(
-#'     title = "Fuel economy declines as weight increases",
-#'     caption = "Data from the 1974 Motor Trend US magazine.",
-#'     x = "Weight (1000 lbs)",
-#'     y = "Fuel economy (mpg)",
-#'     colour = "Gears"
-#'   ) +
-#'   theme_gecko()
-#'
+#' @return A complete ggplot2 theme.
 #' @export
-theme_gecko <- function(title_size = 20,
-                        subtitle_size = 14,
-                        caption_size = 9,
-                        axis_title_size = 12,
-                        axis_text_size = 11) {
-  list(
-    ggplot2::guides(
-      x = ggplot2::guide_axis(minor.ticks = TRUE),
-      y = ggplot2::guide_axis(minor.ticks = TRUE)
-    ),
-    ggplot2::theme_linedraw() %+replace%
-      ggplot2::theme(
-        # Grid elements
-        panel.grid.major = ggplot2::element_blank(),
-        panel.grid.minor = ggplot2::element_blank(),
+#' @examples
+#' old_theme <- ggplot2::theme_set(theme_gecko())
+#' ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+#'   ggplot2::geom_point()
+#' ggplot2::theme_set(old_theme)
+theme_gecko <- function(
+    title_size = 18,
+    subtitle_size = 14,
+    caption_size = 9,
+    axis_title_size = 12,
+    axis_text_size = 11,
+    mode = c("light", "dark"),
+    accent = NULL) {
+  mode <- match.arg(mode)
+  ink <- if (mode == "dark") "#F2F2F2" else "#000000"
+  paper <- if (mode == "dark") "#191919" else "#FFFFFF"
 
-        # Text elements (no font family: ggplot2 default is used)
-        plot.title = ggplot2::element_text(
-          size = title_size,
-          face = "bold",
-          hjust = 0,
-          vjust = 2
-        ),
+  args <- list(ink = ink, paper = paper)
+  if (!is.null(accent)) {
+    args$accent <- accent
+  }
+  base <- do.call(ggplot2::theme_linedraw, args)
 
-        plot.subtitle = ggplot2::element_text(
-          size = subtitle_size
-        ),
-
-        plot.caption = ggplot2::element_text(
-          size = caption_size,
-          hjust = 0,
-          margin = ggplot2::margin(t = 10)
-        ),
-
-        axis.title = ggplot2::element_text(
-          size = axis_title_size
-        ),
-
-        axis.text = ggplot2::element_text(
-          size = axis_text_size
-        ),
-
-        axis.ticks.length = ggplot2::unit(5, "pt"),
-        axis.minor.ticks.length = ggplot2::rel(0.6),
-
-        legend.text = ggplot2::element_text(
-          size = axis_text_size
-        ),
-
-        legend.title = ggplot2::element_text(
-          size = axis_title_size
-        ),
-
-        strip.background = ggplot2::element_blank(),
-        strip.text = ggplot2::element_text(
-          color = "#000000",
-          face = "bold",
-          size = axis_title_size,
-          vjust = 1
-        ),
-        strip.placement = "outside"
-      )
+  ggplot2::`%+replace%`(
+    base,
+    ggplot2::theme(
+      panel.grid.major = ggplot2::element_blank(),
+      panel.grid.minor = ggplot2::element_blank(),
+      plot.title = ggplot2::element_text(
+        size = title_size, face = "bold", hjust = 0, vjust = 2
+      ),
+      plot.subtitle = ggplot2::element_text(size = subtitle_size),
+      plot.caption = ggplot2::element_text(
+        size = caption_size, hjust = 0, margin = ggplot2::margin(t = 10)
+      ),
+      axis.title = ggplot2::element_text(size = axis_title_size),
+      axis.text = ggplot2::element_text(size = axis_text_size),
+      axis.ticks.length = ggplot2::unit(5, "pt"),
+      axis.minor.ticks.length = ggplot2::rel(0.6),
+      legend.text = ggplot2::element_text(size = axis_text_size),
+      legend.title = ggplot2::element_text(size = axis_title_size),
+      strip.background = ggplot2::element_blank(),
+      strip.text = ggplot2::element_text(
+        colour = ink, face = "bold", size = axis_title_size, vjust = 1
+      ),
+      strip.placement = "outside"
+    )
   )
 }
