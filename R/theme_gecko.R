@@ -24,7 +24,7 @@
 #'   ggplot2::geom_point()
 #' ggplot2::theme_set(old_theme)
 theme_gecko <- function(
-    title_size = 18,
+    title_size = 16,
     subtitle_size = 14,
     caption_size = 9,
     axis_title_size = 12,

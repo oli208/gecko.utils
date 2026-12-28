@@ -17,7 +17,7 @@ test_that("theme_gecko can be used as the global theme", {
   old <- ggplot2::theme_get()
   on.exit(ggplot2::theme_set(old), add = TRUE)
   expect_no_error(ggplot2::theme_set(theme_gecko()))
-  expect_equal(ggplot2::theme_get()$plot.title$size, 18)
+  expect_equal(ggplot2::theme_get()$plot.title$size, 16)
   expect_null(gecko_test_plot()$labels$caption)
 })
 
