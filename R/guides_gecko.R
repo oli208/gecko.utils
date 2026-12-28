@@ -5,22 +5,16 @@
 #' Secondary axes and non-position guides are unchanged.
 #'
 #' @param minor_ticks Whether default axis guides draw minor ticks.
-#' @param cap Axis line cap: `"none"`, `"upper"`, `"lower"` or `"both"`.
 #' @return A plot addition.
 #' @export
-guides_gecko <- function(
-    minor_ticks = TRUE,
-    cap = c("none", "upper", "lower", "both")) {
+guides_gecko <- function(minor_ticks = TRUE) {
   if (!is.logical(minor_ticks) ||
       length(minor_ticks) != 1L ||
       is.na(minor_ticks)) {
     stop("`minor_ticks` must be TRUE or FALSE.", call. = FALSE)
   }
 
-  structure(
-    list(minor_ticks = minor_ticks, cap = match.arg(cap)),
-    class = "gecko_guides"
-  )
+  structure(list(minor_ticks = minor_ticks), class = "gecko_guides")
 }
 
 #' @importFrom ggplot2 ggplot_add
@@ -65,10 +59,7 @@ ggplot_add.gecko_guides <- function(object, plot, ...) {
                 inherits(scale_guide, "waiver")) {
               scales[[axis]] <- ggplot2::ggproto(
                 NULL, view,
-                guide = ggplot2::guide_axis(
-                  minor.ticks = object$minor_ticks,
-                  cap = object$cap
-                )
+                guide = ggplot2::guide_axis(minor.ticks = object$minor_ticks)
               )
             }
           }

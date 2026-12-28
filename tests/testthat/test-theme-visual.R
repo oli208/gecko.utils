@@ -23,7 +23,7 @@ test_that("the Gecko style renders the reference plots", {
   for (name in names(plots)) {
     vdiffr::expect_doppelganger(
       paste("gecko", name),
-      plots[[name]] + style_gecko(title_size = 20, figure_info = FALSE)
+      plots[[name]] + style_gecko(title_size = 20)
     )
   }
 })

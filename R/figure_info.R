@@ -1,11 +1,20 @@
 #' Add figure information as a caption to a ggplot
 #'
-#' This function adds metadata to a ggplot as a caption, including the current date,
-#' script name, and optionally the R version.
+#' Adds the creation date, the name of the current R script and, optionally,
+#' the R version as a caption to a ggplot.
 #'
-#' @param custom_text Optional. A string of custom text to include at the beginning of the caption.
-#' @param include_r_version Optional. A logical indicating whether to include R version information in the caption. Defaults to TRUE.
-#' @param datetime_format Optional. A string defining the date and time format for the caption. Defaults to "%d.%m.%Y %X".
+#' If the plot already has a caption, for example set with
+#' [ggplot2::labs()], the figure information is appended below the existing
+#' caption and nothing is overwritten. Add `figure_info()` after the caption
+#' is set: a later call to `labs(caption = ...)` replaces the whole caption,
+#' including the figure information.
+#'
+#' @param custom_text Optional. A string of custom text placed at the beginning
+#'   of the figure information.
+#' @param include_r_version Optional. A logical indicating whether to include R
+#'   version information in the caption. Defaults to TRUE.
+#' @param datetime_format Optional. A string defining the date and time format
+#'   for the caption. Defaults to "%d.%m.%Y %X".
 #' @return A `figure_info` object that can be added to a ggplot object.
 #' @import ggplot2
 #'
@@ -22,6 +31,12 @@
 #' ggplot(mtcars, aes(x = wt, y = mpg)) +
 #' geom_point() +
 #' figure_info(custom_text = "Data source: mtcars")
+#'
+#' # An existing caption is kept; the figure information is appended
+#' ggplot(mtcars, aes(x = wt, y = mpg)) +
+#' geom_point() +
+#' labs(caption = "Data from the 1974 Motor Trend US magazine.") +
+#' figure_info()
 #'
 #' @export
 figure_info <- function(custom_text = NULL, include_r_version = TRUE, datetime_format = "%d.%m.%Y %X") {
@@ -59,16 +74,16 @@ figure_info <- function(custom_text = NULL, include_r_version = TRUE, datetime_f
 #' @importFrom ggplot2 ggplot_add
 #' @export
 ggplot_add.figure_info <- function(object, plot, ...) {
-  if (!is.null(plot$labels$caption)) {
-    warning(
-      "The plot already has a caption. `figure_info()` did not overwrite it.",
-      call. = FALSE
-    )
-    return(plot)
+  existing <- plot$labels$caption
+  caption <- if (is.character(existing) && length(existing) == 1L &&
+                 nzchar(existing)) {
+    paste(existing, object$caption_text, sep = "\n")
+  } else {
+    object$caption_text
   }
 
   plot +
-    ggplot2::labs(caption = object$caption_text) +
+    ggplot2::labs(caption = caption) +
     ggplot2::theme(
       plot.caption = ggplot2::element_text(margin = ggplot2::margin(t = 10))
     )

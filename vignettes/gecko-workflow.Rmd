@@ -31,16 +31,29 @@ theme_set(old_theme)
 
 ## Style a single plot
 
-`style_gecko()` adds the theme, default axis guides and figure information.
-Supply your own guide to override a default. Turn off figure information
-for a publication figure that does not need it.
+`style_gecko()` adds the theme and default axis guides. Supply your own
+guide to override a default.
 
 ```{r plot-style}
 styled <- p +
   scale_y_continuous(guide = guide_axis(position = "right")) +
-  style_gecko(figure_info = FALSE)
+  style_gecko()
 
 styled
+```
+
+## Add figure information
+
+`figure_info()` adds the creation date, script name and R version as a
+caption. If the plot already has a caption, the figure information is
+appended below it. Add `figure_info()` last, because a later call to
+`labs(caption = ...)` replaces the whole caption.
+
+```{r figure-info}
+p +
+  labs(caption = "Data from the 1974 Motor Trend US magazine.") +
+  style_gecko() +
+  figure_info("Prepared for the workflow vignette")
 ```
 
 ## Save a figure
