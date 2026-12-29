@@ -76,7 +76,9 @@ theme_gecko <- function(
       plot.title = ggplot2::element_text(
         size = title_size, face = "bold", hjust = 0, vjust = 2
       ),
-      plot.subtitle = ggplot2::element_text(size = subtitle_size),
+      plot.subtitle = ggplot2::element_text(
+        size = subtitle_size, hjust = 0, margin = ggplot2::margin(b = 10)
+      ),
       plot.caption = ggplot2::element_text(
         size = caption_size, hjust = 0, margin = ggplot2::margin(t = 10)
       ),
