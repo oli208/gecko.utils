@@ -3,12 +3,12 @@
 gecko_palettes <- list(
   light = list(
     discrete = c(
-      "#2997DC", # sky blue
-      "#BA9216", # goldenrod
-      "#4D2E38", # dark plum
-      "#652B9D", # violet
-      "#46692C", # leaf green
-      "#D65E88"  # berry pink
+      "#2997DC",
+      "#BA9216",
+      "#4D2E38",
+      "#D65E88",
+      "#557E35",
+      "#652B9D"
     ),
     continuous = c(
       "#222643", "#222A50", "#212F5F", "#25386E", "#2C4279",
@@ -23,17 +23,21 @@ gecko_palettes <- list(
   ),
   dark = list(
     discrete = c(
-      "#5ECDF9", # sky blue
-      "#F4C739", # golden yellow
-      "#B05D76", # plum pink
-      "#9B6FF6", # violet
-      "#779D50", # leaf green
-      "#F67AB6"  # berry pink
+      "#5ECDF9",
+      "#F4C739",
+      "#B05D76",
+      "#9B6FF6",
+      "#779D50",
+      "#F67AB6"
     ),
     continuous = c(
-      "#464B70", "#545F91", "#6975AB", "#8886BA",
-      "#A78EB5", "#C594A2", "#DCA28C", "#E8B77E",
-      "#F0CD85", "#F5E19B", "#FBF1C7"
+      "#464B70", "#4A517A", "#4F5784", "#535E8F", "#596497",
+      "#606BA0", "#6672A8", "#6F78AE", "#797DB2", "#8283B7",
+      "#8C87B9", "#9689B8", "#A08CB6", "#A98EB4", "#B390AE",
+      "#BC92A8", "#C594A2", "#CC989B", "#D49D94", "#DBA18D",
+      "#DFA789", "#E3AE84", "#E7B480", "#EABB7F", "#ECC282",
+      "#EFC984", "#F1CF88", "#F2D68F", "#F4DC95", "#F5E29E",
+      "#F8E7AB", "#F9ECB9", "#FBF1C7"
     ),
     accent = "#F26A3D"
   )
