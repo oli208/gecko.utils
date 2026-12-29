@@ -4,6 +4,11 @@
 #' Use [style_gecko()] to add the theme, guide defaults and an optional
 #' figure caption to an individual plot.
 #'
+#' The theme also sets the default colour and fill palettes. The discrete
+#' palette has six colours. If a plot needs more groups, the colours are
+#' repeated and a warning is shown. Explicit scales such as
+#' [ggplot2::scale_colour_manual()] take precedence over the theme palettes.
+#'
 #' The default font family is determined by the graphics device. Text
 #' metrics can differ between devices, so PNG and PDF need not look identical.
 #'
@@ -15,6 +20,10 @@
 #' @param mode Colour mode: `"light"` or `"dark"`.
 #' @param accent Optional accent colour passed to [ggplot2::theme_linedraw()].
 #'   This does not install a colour or fill scale.
+#' @param palette_discrete Optional character vector of colours for discrete
+#'   colour and fill scales. Defaults to the gecko palette.
+#' @param palette_continuous Optional character vector of colours for
+#'   continuous colour and fill scales. Defaults to the gecko palette.
 #'
 #' @return A complete ggplot2 theme.
 #' @export
@@ -30,10 +39,22 @@ theme_gecko <- function(
     axis_title_size = 12,
     axis_text_size = 11,
     mode = c("light", "dark"),
-    accent = NULL) {
+    accent = NULL,
+    palette_discrete = NULL,
+    palette_continuous = NULL) {
   mode <- match.arg(mode)
   ink <- if (mode == "dark") "#F2F2F2" else "#000000"
   paper <- if (mode == "dark") "#191919" else "#FFFFFF"
+
+  if (is.null(palette_discrete)) {
+    palette_discrete <- gecko_discrete
+  }
+  if (is.null(palette_continuous)) {
+    palette_continuous <- gecko_continuous
+  }
+  gecko_check_colours(palette_discrete, "palette_discrete")
+  gecko_check_colours(palette_continuous, "palette_continuous")
+  discrete <- gecko_palette_discrete(palette_discrete)
 
   args <- list(ink = ink, paper = paper)
   if (!is.null(accent)) {
@@ -63,7 +84,11 @@ theme_gecko <- function(
       strip.text = ggplot2::element_text(
         colour = ink, face = "bold", size = axis_title_size, vjust = 1
       ),
-      strip.placement = "outside"
+      strip.placement = "outside",
+      palette.colour.discrete = discrete,
+      palette.fill.discrete = discrete,
+      palette.colour.continuous = palette_continuous,
+      palette.fill.continuous = palette_continuous
     )
   )
 }
