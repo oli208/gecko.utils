@@ -1,4 +1,4 @@
-# gecko.utils (development version)
+# gecko.utils 0.0.3
 
 * New `style_gecko()` applies `theme_gecko()` and `guides_gecko()` to a plot in one step (`p + style_gecko()`). Named arguments are passed on to `theme_gecko()`, and `minor_ticks = FALSE` turns the minor ticks off. Figure information is not part of the style; add it with `figure_info()`.
 * New `guides_gecko()` adds minor ticks to the default axes of Cartesian plots. Guides set explicitly with `guides()` or in a position scale take precedence.

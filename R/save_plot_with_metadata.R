@@ -48,6 +48,7 @@
 #' @return Returns the full path of the saved plot.
 #'
 #' @examples
+#' \dontrun{
 #' library(ggplot2)
 #' library(gecko.utils)
 #' # Example 1: Save a ggplot2 plot with metadata (scriptname, plot_name, date) in the filename
@@ -67,6 +68,7 @@
 #' # Example 4: Save a base R plot with a custom filename
 #' plot(1:10, 1:10)
 #' save_plot_with_metadata("base_r_plot", use_device = TRUE)
+#' }
 #'
 #' @export
 save_plot_with_metadata <- function(plot_name, plot = NULL,

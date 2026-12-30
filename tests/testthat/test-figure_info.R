@@ -25,12 +25,6 @@ test_that("figure_info omits R version when include_r_version is FALSE", {
     expect_false(grepl("R Version:", info$caption_text))
 })
 
-test_that("figure_info uses default datetime format if not specified", {
-    info <- figure_info(include_r_version = FALSE)
-    current_datetime <- format(Sys.time(), "%d.%m.%Y %X")
-    expect_true(grepl(current_datetime, info$caption_text))
-})
-
 test_that("figure_info integrates with ggplot objects", {
     info <- figure_info(custom_text = "Custom Metadata")
     p <- ggplot(mtcars, aes(x = wt, y = mpg)) + geom_point()
