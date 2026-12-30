@@ -2,54 +2,67 @@
 % Please edit documentation in R/theme_gecko.R
 \name{theme_gecko}
 \alias{theme_gecko}
-\title{Custom theme for ggplot2}
+\title{Gecko theme for ggplot2}
 \usage{
 theme_gecko(
-  title_size = 20,
+  title_size = 16,
   subtitle_size = 14,
   caption_size = 9,
   axis_title_size = 12,
-  axis_text_size = 11
+  axis_text_size = 11,
+  mode = c("light", "dark"),
+  accent = NULL,
+  palette_discrete = NULL,
+  palette_continuous = NULL
 )
 }
 \arguments{
-\item{title_size}{Font size for the plot title. Defaults to 20.}
+\item{title_size}{Plot title size in points.}
 
-\item{subtitle_size}{Font size for the plot subtitle. Defaults to 14.}
+\item{subtitle_size}{Plot subtitle size in points.}
 
-\item{caption_size}{Font size for the plot caption. Defaults to 9.}
+\item{caption_size}{Plot caption size in points.}
 
-\item{axis_title_size}{Font size for the axis titles. Defaults to 12.}
+\item{axis_title_size}{Axis and legend title size in points.}
 
-\item{axis_text_size}{Font size for the axis text. Defaults to 11.}
+\item{axis_text_size}{Axis and legend text size in points.}
+
+\item{mode}{Colour mode: \code{"light"} or \code{"dark"}. It selects the default
+palettes and accent colour.}
+
+\item{accent}{Optional accent colour passed to \code{\link[ggplot2:theme_linedraw]{ggplot2::theme_linedraw()}}.
+Defaults to the accent of the selected mode. This does not install a
+colour or fill scale.}
+
+\item{palette_discrete}{Optional character vector of colours for discrete
+colour and fill scales. Defaults to the gecko palette of the selected mode.}
+
+\item{palette_continuous}{Optional character vector of colours for
+continuous colour and fill scales. Defaults to the gecko palette of the
+selected mode.}
 }
 \value{
-A ggplot2 theme object.
+A complete ggplot2 theme.
 }
 \description{
-A clean, minimalistic ggplot2 theme based on \code{theme_linedraw()} with
-adjustable text sizes. The theme does not set any font family, so ggplot2's
-default font of the active graphics device is used.
+Returns a complete theme without adding guides or figure information.
+Use \code{\link[=style_gecko]{style_gecko()}} to add the theme, guide defaults and an optional
+figure caption to an individual plot.
+}
+\details{
+The theme also sets the default colour and fill palettes and the accent
+colour (for example for smoothing lines). They depend on \code{mode}: the light
+and the dark mode each have their own palettes and accent. The discrete
+palettes have six colours. If a plot needs more groups, the colours are
+repeated and a warning is shown. Explicit scales such as
+\code{\link[ggplot2:scale_colour_manual]{ggplot2::scale_colour_manual()}} take precedence over the theme palettes.
+
+The default font family is determined by the graphics device. Text
+metrics can differ between devices, so PNG and PDF need not look identical.
 }
 \examples{
-library(ggplot2)
-
-data <- within(mtcars, {
-  vs <- factor(vs, labels = c("V-shaped", "Straight"))
-  am <- factor(am, labels = c("Automatic", "Manual"))
-  cyl <- factor(cyl)
-  gear <- factor(gear)
-})
-
-ggplot(data) +
-  geom_point(aes(x = wt, y = mpg, colour = am)) +
-  labs(
-    title = "Fuel economy declines as weight increases",
-    caption = "Data from the 1974 Motor Trend US magazine.",
-    x = "Weight (1000 lbs)",
-    y = "Fuel economy (mpg)",
-    colour = "Gears"
-  ) +
-  theme_gecko()
-
+old_theme <- ggplot2::theme_set(theme_gecko())
+ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+  ggplot2::geom_point()
+ggplot2::theme_set(old_theme)
 }

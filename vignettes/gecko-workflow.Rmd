@@ -1,0 +1,72 @@
+---
+title: "A Gecko workflow for figures"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{A Gecko workflow for figures}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, message=FALSE}
+library(ggplot2)
+library(gecko.utils)
+```
+
+## Set a theme for the session
+
+Use `theme_set(theme_gecko())` for typography and layout. It does not
+change guides or add captions.
+
+```{r global-theme}
+old_theme <- theme_set(theme_gecko())
+
+p <- ggplot(mtcars, aes(wt, mpg)) +
+  geom_point() +
+  labs(title = "Fuel economy", x = "Weight", y = "MPG")
+
+p
+
+theme_set(old_theme)
+```
+
+## Style a single plot
+
+`style_gecko()` adds the theme and default axis guides. Supply your own
+guide to override a default.
+
+```{r plot-style}
+styled <- p +
+  scale_y_continuous(guide = guide_axis(position = "right")) +
+  style_gecko()
+
+styled
+```
+
+## Add figure information
+
+`figure_info()` adds the creation date, script name and R version as a
+caption. If the plot already has a caption, the figure information is
+appended below it. Add `figure_info()` last, because a later call to
+`labs(caption = ...)` replaces the whole caption.
+
+```{r figure-info}
+p +
+  labs(caption = "Data from the 1974 Motor Trend US magazine.") +
+  style_gecko() +
+  figure_info("Prepared for the workflow vignette")
+```
+
+## Save a figure
+
+Use a temporary folder in examples. For a real project, configure a
+persistent folder with `gecko_config()`.
+
+```{r save, eval=FALSE}
+gecko_config(savepath = tempdir(), filetype = "png", save_to_project = FALSE)
+save_plot_with_metadata(styled)
+```
+
+The theme does not select a font family. The active graphics device
+determines the available fonts and text metrics; PNG and PDF output
+can therefore differ slightly. Check the exported figure in the
+format you intend to use.

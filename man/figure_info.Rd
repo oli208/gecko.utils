@@ -11,18 +11,28 @@ figure_info(
 )
 }
 \arguments{
-\item{custom_text}{Optional. A string of custom text to include at the beginning of the caption.}
+\item{custom_text}{Optional. A string of custom text placed at the beginning
+of the figure information.}
 
-\item{include_r_version}{Optional. A logical indicating whether to include R version information in the caption. Defaults to TRUE.}
+\item{include_r_version}{Optional. A logical indicating whether to include R
+version information in the caption. Defaults to TRUE.}
 
-\item{datetime_format}{Optional. A string defining the date and time format for the caption. Defaults to "\%d.\%m.\%Y \%X".}
+\item{datetime_format}{Optional. A string defining the date and time format
+for the caption. Defaults to "\%d.\%m.\%Y \%X".}
 }
 \value{
 A \code{figure_info} object that can be added to a ggplot object.
 }
 \description{
-This function adds metadata to a ggplot as a caption, including the current date,
-script name, and optionally the R version.
+Adds the creation date, the name of the current R script and, optionally,
+the R version as a caption to a ggplot.
+}
+\details{
+If the plot already has a caption, for example set with
+\code{\link[ggplot2:labs]{ggplot2::labs()}}, the figure information is appended below the existing
+caption and nothing is overwritten. Add \code{figure_info()} after the caption
+is set: a later call to \code{labs(caption = ...)} replaces the whole caption,
+including the figure information.
 }
 \examples{
 library(ggplot2)
@@ -37,5 +47,11 @@ figure_info()
 ggplot(mtcars, aes(x = wt, y = mpg)) +
 geom_point() +
 figure_info(custom_text = "Data source: mtcars")
+
+# An existing caption is kept; the figure information is appended
+ggplot(mtcars, aes(x = wt, y = mpg)) +
+geom_point() +
+labs(caption = "Data from the 1974 Motor Trend US magazine.") +
+figure_info()
 
 }

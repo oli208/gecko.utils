@@ -1,8 +1,15 @@
-# gecko.utils (development version)
+# gecko.utils 0.0.3
 
+* New `style_gecko()` applies `theme_gecko()` and `guides_gecko()` to a plot in one step (`p + style_gecko()`). Named arguments are passed on to `theme_gecko()`, and `minor_ticks = FALSE` turns the minor ticks off. Figure information is not part of the style; add it with `figure_info()`.
+* New `guides_gecko()` adds minor ticks to the default axes of Cartesian plots. Guides set explicitly with `guides()` or in a position scale take precedence.
+* `theme_gecko()` returns a plain complete theme without guides or figure information, so `theme_set(theme_gecko())` works. It supports a light and a dark `mode` and an `accent` colour. The default title size is 16.
+* `theme_gecko()` sets default colour and fill palettes with separate palettes for the light and the dark mode, and an accent colour per mode (used by ggplot2 for example for smoothing lines). The discrete palettes have six colours; if a plot needs more groups, the colours are repeated and a warning is shown. Scales set explicitly, such as `scale_colour_manual()`, take precedence. Use the new arguments `palette_discrete`, `palette_continuous` and `accent` to replace them.
+* `figure_info()` appends the figure information to an existing caption instead of leaving it out with a warning. Add it after `labs(caption = ...)`, because a later `labs(caption = ...)` replaces the whole caption.
+* gecko.utils requires ggplot2 (>= 4.0.0).
+* `ggsave_custom()` and `ggsave_latex()` were removed. Use `save_plot_with_metadata()` instead.
 * New `gecko_config()` to show and set the default save path, file type and the quiet mode. Settings can be given directly or chosen interactively (every change applies immediately) and are stored in a managed block in the project's `.Rprofile`. The options are named `gecko.utils.savepath`, `gecko.utils.filetype` and `gecko.utils.quiet`. A relative save path is resolved from the project root, independent of the working directory.
 * `set_figure_save_path()` was removed. Use `gecko_config(savepath = ...)` instead. The old option `figure_save_path` is no longer read.
-* Attaching the package prints the version, the configured save path and the default file type, with a hint to `gecko_config()` if no save path is set. Use `suppressPackageStartupMessages()` or `gecko_config(quiet = TRUE)` to silence it.
+* Attaching the package in an interactive session prints a short message: a welcome with a hint to `gecko_config()` if no save path is set, otherwise the configured save path and file type. Nothing is printed in non-interactive sessions (Rscript, knitr, Quarto). Use `suppressPackageStartupMessages()` or `gecko_config(quiet = TRUE)` to silence it.
 * `save_plot_with_metadata()`: supported file types are now `png`, `pdf`, `jpeg`, `tiff` and `svg`. `eps`, `ps`, `tex`, `wmf` and `bmp` were removed. `svg` needs the svglite package and gives an installation hint if it is missing. With `use_device = TRUE`, `jpeg` and `tiff` can be copied from the active device as well.
 * Informational messages of the package (saving, archiving, script name hint) go through one helper and can be silenced with `gecko_config(quiet = TRUE)` or `options(gecko.utils.quiet = TRUE)`. `save_plot_with_metadata()` reports the saved path.
 * `save_plot_with_metadata()` reads its defaults from `gecko.utils.savepath` and `gecko.utils.filetype`.

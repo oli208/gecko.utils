@@ -30,7 +30,10 @@ Whether you are working on a manuscript, report, or project that heavily relies 
 
 ## Features
 
--   `theme_gecko()`: A custom `ggplot2` theme with a clean, minimalistic design.
+
+-   `theme_gecko()`: A custom `ggplot2` theme with a clean, minimalistic design, a light and a dark mode, and its own colour palettes.
+-   `guides_gecko()`: Adds minor ticks to the default axes of a plot.
+-   `style_gecko()`: Applies the `theme_gecko()` and `guides_gecko()` to a `ggplot2` plot in one step.
 -   `figure_info()`: Adds metadata (such as the R script name, creation date, and R version) directly to plot captions.
 -   `save_plot_with_metadata()`: Saves `ggplot2` and base R figures with structured file names, including the script name and creation date. There is an option to automatically archive older versions of figures and save the latest version in a subfolder, so that figures can be easily referenced from the latest file (without cluttering file names with dates).
 -   `gecko_config()`: Shows and sets project defaults (figure save path, default file type, quiet mode), either directly or through an interactive menu.
@@ -112,23 +115,55 @@ The file structure will look like this:
 Older versions of the plot are moved to the `archive/` folder, while the most recent version is saved in `latest/` and can be referenced in your document without the date in the filename.
 The filenames itself help you to identify the script that generated the figure.
 
-### 2. Customizing `ggplot2` Figures with `theme_gecko()`
+### 2. Styling `ggplot2` Figures with `style_gecko()`
 
-This package also includes a custom `ggplot2` theme called `theme_gecko()`.
-This theme improves the typography and styling of your plots.
-The main goal is to make your plots more clear without distracting elements.
-You can use it with any `ggplot2` plot by adding `+ theme_gecko()` to your plot code.
+The package includes a clean, minimalistic look for `ggplot2` plots.
+The main goal is to make your plots clearer without distracting elements.
+`style_gecko()` is the quickest way to use it: it applies the gecko theme and adds minor ticks to the default axes.
+Figure information is not part of the style; add it separately with `figure_info()` (see below).
+
+```{r style_gecko, eval=FALSE, include=TRUE}
+# Apply the gecko style to the plot
+p +
+  style_gecko()
+
+# Use the dark mode
+p +
+  style_gecko(mode = "dark")
+```
+
+`theme_gecko()` is the plain theme without the minor ticks.
+Because it returns an ordinary complete theme, you can also set it for all plots of a session.
+`guides_gecko()` adds the minor ticks on its own.
 
 ```{r theme_gecko, eval=FALSE, include=TRUE}
-# Apply the gecko theme to the plot
-p + 
-  theme_gecko()
+# Use the gecko theme for all plots of the session
+theme_set(theme_gecko())
+
+# Add minor ticks to a single plot
+p +
+  guides_gecko()
+```
+
+The theme also sets the default colour palettes for discrete and continuous colour and fill scales, with separate palettes for the light and the dark mode.
+The discrete palette has six colours.
+If a plot needs more groups, the colours are repeated and a warning is shown.
+Scales that you set yourself, such as `scale_colour_manual()`, always take precedence.
+Each mode also has its own accent colour, which `ggplot2` uses for example for smoothing lines.
+Palettes and accent can be replaced with the arguments `palette_discrete`, `palette_continuous` and `accent`:
+
+```{r theme_gecko_colours, eval=FALSE, include=TRUE}
+# Use your own colours
+p +
+  style_gecko(palette_discrete = c("#1B9E77", "#D95F02", "#7570B3"), accent = "#E7298A")
 ```
 
 ### 3. Add Figure Metadata with `figure_info()`
 
 Enhance `ggplot` figures by embedding important metadata like script name, creation date, and R version directly into the plot caption.
 The caption will be displayed at the bottom of the plot and will include the script name, creation date, and R version used to generate the plot.
+If the plot already has a caption, the figure information is appended below it.
+Add `figure_info()` after `labs(caption = ...)`, because a later `labs(caption = ...)` replaces the whole caption.
 
 ```{r figure_info, eval=FALSE, include=TRUE}
 # Add figure info (script name, date, R version) to the plot caption
@@ -136,10 +171,10 @@ p +
   figure_info()
 ```
 
-```{r figure_info_theme_gecko, echo=FALSE}
-# showcase figure info with theme_gecko
+```{r figure_info_style_gecko, echo=FALSE}
+# showcase figure info with style_gecko
 p + 
-  theme_gecko() + 
+  style_gecko() + 
   figure_info()
 ```
 
@@ -166,7 +201,8 @@ gecko_config(reset = TRUE)
 A relative `savepath` is always resolved from the project root, no matter which working directory your script runs in.
 The settings are applied immediately and stored in a block of the project's `.Rprofile`, so they are available again in the next session.
 Use `save_to_project = FALSE` to change them for the current session only.
-If you attach the package, it prints the active settings. Use `suppressPackageStartupMessages()` or `gecko_config(quiet = TRUE)` to silence this and other informational messages.
+When you attach the package in an interactive session, it prints a short welcome message with the active settings and a hint to `gecko_config()`.
+Use `suppressPackageStartupMessages(library(gecko.utils))` or `gecko_config(quiet = TRUE)` to silence it; `gecko_config(quiet = TRUE)` also silences the other informational messages of the package.
 
 ## Metadata viewer
 The Metadata Viewer provides an approach to managing metadata in data frames. It allows users to dynamically display metadata such as descriptions, units and additional information. Metadata is stored directly as attributes of each column, ensuring accessibility and avoiding clutter with multiple data frames.

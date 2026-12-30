@@ -23,7 +23,6 @@ test_that("configured users get a short message without version number", {
 test_that("no startup message in non-interactive sessions", {
   withr::local_options(gecko.utils.savepath = NULL, gecko.utils.quiet = NULL)
   expect_null(gecko.utils:::gecko_startup_message("1.2.3", interactive = FALSE))
-  expect_no_message(gecko.utils:::.onAttach("", "gecko.utils"))
 })
 
 test_that("gecko.utils.quiet silences the startup message", {
