@@ -30,9 +30,10 @@ Whether you are working on a manuscript, report, or project that heavily relies 
 
 ## Features
 
--   `style_gecko()`: Applies the gecko look to a `ggplot2` plot in one step: the theme, colour palettes and minor axis ticks.
+
 -   `theme_gecko()`: A custom `ggplot2` theme with a clean, minimalistic design, a light and a dark mode, and its own colour palettes.
 -   `guides_gecko()`: Adds minor ticks to the default axes of a plot.
+-   `style_gecko()`: Applies the `theme_gecko()` and `guides_gecko()` to a `ggplot2` plot in one step.
 -   `figure_info()`: Adds metadata (such as the R script name, creation date, and R version) directly to plot captions.
 -   `save_plot_with_metadata()`: Saves `ggplot2` and base R figures with structured file names, including the script name and creation date. There is an option to automatically archive older versions of figures and save the latest version in a subfolder, so that figures can be easily referenced from the latest file (without cluttering file names with dates).
 -   `gecko_config()`: Shows and sets project defaults (figure save path, default file type, quiet mode), either directly or through an interactive menu.
